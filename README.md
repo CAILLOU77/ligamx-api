@@ -1,3 +1,7 @@
+[![Liga MX API · Equipo válido · sin registro](portada.svg)](https://caillou77.github.io/CAILLOU77/#proyectos)
+
+[![Pruebas](https://github.com/CAILLOU77/ligamx-api/actions/workflows/tests.yml/badge.svg)](https://github.com/CAILLOU77/ligamx-api/actions/workflows/tests.yml) · [Portafolio](https://caillou77.github.io/CAILLOU77/#proyectos) · [English](https://caillou77.github.io/CAILLOU77/en.html)
+
 # Liga MX API
 
 API REST de la **Liga MX (Torneo Apertura 2026)** construida con **FastAPI**.
@@ -378,3 +382,8 @@ goleadores, estadísticas por equipo y por jugador, noticias y, por cada partido
 jugado, su **línea de tiempo completa** (goles, **tarjetas amarillas y rojas**,
 cambios) y sus **alineaciones** (titulares y suplentes con posición y dorsal).
 El marcador en vivo se consulta en el momento a la fuente (con caché corto).
+
+
+## English overview
+
+Start with the team lookup tests. Compare a valid ID with an unknown team and check the response status before reading the payload. Use local fixtures for repeatable checks.
