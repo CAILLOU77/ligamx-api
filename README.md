@@ -1,9 +1,30 @@
-# Liga MX API ⚽🇲🇽
+# Liga MX API
 
 API REST de la **Liga MX (Torneo Apertura 2026)** construida con **FastAPI**.
 Reúne datos de **múltiples fuentes públicas** (no solo ESPN) y los sirve de forma
 estructurada: equipos, jugadores, partidos, tabla de posiciones, goleadores,
 estadísticas, alineaciones, eventos en vivo, noticias y más.
+
+## Caso de QA · Consultar un equipo
+
+[Pruebas de endpoints](tests/test_endpoints.py) · [Datos locales](tests/conftest.py) · [GitHub Actions](https://github.com/CAILLOU77/ligamx-api/actions/workflows/tests.yml) · [Bot que consulta la API](https://github.com/CAILLOU77/survivor-ligamx-bot)
+
+La base SQLite de prueba contiene dos equipos. Estos tres casos comprueban la lista, un detalle válido y la respuesta ante un equipo inexistente.
+
+| Petición | Resultado esperado en la prueba |
+| --- | --- |
+| `GET /teams` | HTTP 200 y dos equipos |
+| `GET /teams/1` | HTTP 200 y el nombre `América` |
+| `GET /teams/999` | HTTP 404 |
+
+Para reproducir los casos con Python 3.12, desde la raíz del repositorio y con un entorno virtual activo:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q tests/test_endpoints.py::test_teams_list tests/test_endpoints.py::test_team_detail tests/test_endpoints.py::test_team_not_found
+```
+
+Los identificadores pertenecen a los datos de prueba. En una instalación real, consulta primero la lista de equipos.
 
 ---
 

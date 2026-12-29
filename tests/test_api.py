@@ -1376,6 +1376,19 @@ def test_player_bio_en_response(client, seeded, db):
     assert r["height"] == "1.78 m" and r["weight"] == "75 kg"
 
 
+def _fecha_de_prueba(iso):
+    """Fija date.today() solo durante la consulta que calcula la edad."""
+    from datetime import date
+    from unittest.mock import patch
+
+    class FechaFija(date):
+        @classmethod
+        def today(cls):
+            return cls.fromisoformat(iso)
+
+    return patch("datetime.date", FechaFija)
+
+
 def test_player_profile_incluye_edad_y_bio(client, seeded, db):
     _seed_player_match_stats(db)
     from app import models
@@ -1385,8 +1398,9 @@ def test_player_profile_incluye_edad_y_bio(client, seeded, db):
     p.flag_url = "http://flag/mex.png"
     p.height = "1.78 m"
     db.commit()
-    r = client.get("/players/10/profile").json()
-    assert r["player"]["age"] == 33  # nacido 1992-11-22, a fecha 2026
+    with _fecha_de_prueba("2026-11-21"):
+        r = client.get("/players/10/profile").json()
+    assert r["player"]["age"] == 33
     assert r["player"]["flag_url"] == "http://flag/mex.png"
     assert r["player"]["height"] == "1.78 m"
 
@@ -1394,8 +1408,13 @@ def test_player_profile_incluye_edad_y_bio(client, seeded, db):
 def test_age_from_birthdate():
     from app.routers.players import _age_from_birthdate
 
-    assert _age_from_birthdate("1992-11-22T08:00Z") == 33
-    assert _age_from_birthdate("2007-09-05") == 18
+    with _fecha_de_prueba("2026-09-04"):
+        assert _age_from_birthdate("1992-11-22T08:00Z") == 33
+        assert _age_from_birthdate("2007-09-05") == 18
+    with _fecha_de_prueba("2026-09-05"):
+        assert _age_from_birthdate("2007-09-05") == 19
+    with _fecha_de_prueba("2026-11-23"):
+        assert _age_from_birthdate("1992-11-22T08:00Z") == 34
     assert _age_from_birthdate(None) is None
     assert _age_from_birthdate("texto-invalido") is None
 
