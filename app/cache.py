@@ -44,11 +44,14 @@ def _make_key(fn, args, kwargs) -> str:
 
 def cached(ttl: int) -> Callable:
     """Decorador: cachea el resultado de la funcion durante `ttl` segundos.
+    Con ttl <= 0 no se lee ni se escribe en memoria ni en Redis.
     Los argumentos deben ser hashables/serializables (str/int/None, como los
     query params)."""
     def decorator(fn):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
+            if ttl <= 0:
+                return fn(*args, **kwargs)
             key = _make_key(fn, args, kwargs)
 
             # --- Backend Redis (compartido) ---
