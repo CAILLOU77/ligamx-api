@@ -9,6 +9,14 @@ Reúne datos de **múltiples fuentes públicas** (no solo ESPN) y los sirve de f
 estructurada: equipos, jugadores, partidos, tabla de posiciones, goleadores,
 estadísticas, alineaciones, eventos en vivo, noticias y más.
 
+## Control de fechas: de hora local a UTC
+
+Una hora con desfase UTC−6, como las 12:00 del 1 de julio, debe convertirse en las 18:00 UTC del mismo día. [La prueba de temporada](tests/test_season.py) comprueba también que se conserven las fechas sin zona y los valores `None`.
+
+```sh
+python -m pytest -q tests/test_season.py -k offset
+```
+
 ## Caso de QA · Consultar un equipo
 
 [Pruebas de endpoints](tests/test_endpoints.py) · [Datos locales](tests/conftest.py) · [GitHub Actions](https://github.com/CAILLOU77/ligamx-api/actions/workflows/tests.yml) · [Bot que consulta la API](https://github.com/CAILLOU77/survivor-ligamx-bot)
