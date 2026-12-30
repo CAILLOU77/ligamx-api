@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
-from app.season import current_tournament, tournament_from_matches, current_season_name
+from app.season import current_season_name, current_tournament, to_naive_utc, tournament_from_matches
 
 
 def test_apertura_incluye_junio_a_diciembre():
@@ -33,10 +33,13 @@ def test_torneo_sin_fechas_no_truena():
     assert isinstance(res[0], str) and isinstance(res[1], int)
 
 
+def test_to_naive_utc_convierte_offset_a_utc():
+    local = datetime(2026, 7, 1, 12, 0, tzinfo=timezone(timedelta(hours=-6)))
+
+    assert to_naive_utc(local) == datetime(2026, 7, 1, 18, 0)
+
 
 def test_to_naive_utc():
-    from datetime import datetime, timezone
-    from app.season import to_naive_utc
     aware = datetime(2026, 7, 1, 18, 0, tzinfo=timezone.utc)
     n = to_naive_utc(aware)
     assert n.tzinfo is None and n == datetime(2026, 7, 1, 18, 0)
