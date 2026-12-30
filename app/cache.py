@@ -67,14 +67,14 @@ def cached(ttl: int) -> Callable:
                 return value
 
             # --- Cache en proceso (por defecto) ---
-            now = time.time()
             with _lock:
                 entry = _store.get(key)
-                if entry and entry[0] > now:
+                if entry and entry[0] > time.monotonic():
                     return entry[1]
             value = fn(*args, **kwargs)
+            # El tiempo de descarga no consume la vigencia de la respuesta.
             with _lock:
-                _store[key] = (now + ttl, value)
+                _store[key] = (time.monotonic() + ttl, value)
             return value
 
         wrapper.__wrapped__ = fn
@@ -102,7 +102,7 @@ def cache_stats():
             return {"backend": "redis", "entries": n, "live": n, "expired": 0}
         except Exception:
             pass
-    now = time.time()
     with _lock:
+        now = time.monotonic()
         live = sum(1 for exp, _ in _store.values() if exp > now)
         return {"backend": "memory", "entries": len(_store), "live": live, "expired": len(_store) - live}
