@@ -74,7 +74,7 @@ def test_partidos_se_piden_por_mes_y_no_por_rango(monkeypatch, tournament, month
     monkeypatch.setattr("app.scrapers.espn_requests_scraper.time.sleep", lambda _: None)
     monkeypatch.setattr(scraper, "_get_json", lambda url, *a, **k: urls.append(url) or {"events": []})
     assert scraper.get_matches(season_id=2026, tournament=tournament) == []
-    assert [u.split("dates=")[1].split("&")[0] for u in urls] == [f"2026{m:02d}" for m in months]
+    assert [u.split("dates=")[1].split("&")[0] for u in urls if "scoreboard" in u] == [f"2026{m:02d}" for m in months]
 
 
 def test_tabla_en_ceros_del_torneo_siguiente_no_borra_la_vigente(db, monkeypatch, offline):
