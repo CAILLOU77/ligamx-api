@@ -3,10 +3,12 @@ from functools import wraps
 import logging
 import os
 import re
+import threading
 import time
 from typing import List, Dict, Any
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import DBAPIError
 from app.cache import clear_cache
 from app.scrapers.factory import get_scraper
 from app.scrapers.source_http import InvalidSourceData
@@ -23,6 +25,17 @@ logger = logging.getLogger(__name__)
 
 # Una única llave para sync y backfill, sin depender de proceso ni de Actions.
 _SYNC_LOCK_KEY = 714264219835201
+# Neon corta a los 5 minutos una transacción sin actividad; el sync dura más.
+_SYNC_LOCK_HEARTBEAT_SECONDS = 60.0
+
+
+def _keep_lock_alive(guard, stop):
+    while not stop.wait(_SYNC_LOCK_HEARTBEAT_SECONDS):
+        try:
+            guard.execute(text("SELECT 1"))
+        except DBAPIError as e:
+            logger.warning("Se perdió la conexión del lock de sync: %s", type(e).__name__)
+            return
 
 
 def _serialized_sync(operation):
@@ -39,13 +52,29 @@ def _serialized_sync(operation):
         if bind.dialect.name != "postgresql":
             return operation(db, *args, **kwargs)
         engine = bind.engine if isinstance(bind, Connection) else bind
-        with engine.connect() as guard, guard.begin():
-            acquired = guard.execute(
-                text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": _SYNC_LOCK_KEY}
-            ).scalar_one()
-            if not acquired:
-                raise RuntimeError("Hay otra sincronización en curso; reintente al finalizar")
-            return operation(db, *args, **kwargs)
+        with engine.connect() as guard:
+            transaction = guard.begin()
+            try:
+                acquired = guard.execute(
+                    text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": _SYNC_LOCK_KEY}
+                ).scalar_one()
+                if not acquired:
+                    raise RuntimeError("Hay otra sincronización en curso; reintente al finalizar")
+                stop = threading.Event()
+                heartbeat = threading.Thread(target=_keep_lock_alive, args=(guard, stop), daemon=True)
+                heartbeat.start()
+                try:
+                    return operation(db, *args, **kwargs)
+                finally:
+                    # La conexión del lock no se comparte: el latido termina antes de soltarla.
+                    stop.set()
+                    heartbeat.join()
+            finally:
+                try:
+                    transaction.rollback()
+                except DBAPIError as e:
+                    # Los datos ya se confirmaron en otra conexión; soltar el lock no los invalida.
+                    logger.warning("El lock de sync ya estaba cerrado: %s", type(e).__name__)
     return guarded
 
 

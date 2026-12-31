@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from threading import Event
 from uuid import uuid4
 
@@ -420,3 +421,39 @@ def test_source_error_releases_transaction_lock(pg, monkeypatch):
         sync.run_backfill(db, 2026, "Apertura")
     backfill(pg, monkeypatch)
     assert len(read_matches(pg)) == 1
+
+
+@pytest.fixture
+def short_idle_engine(pg_engine):
+    """Imita a Neon: corta la transacción que pasa 1 s sin actividad."""
+    engine = create_engine(pg_engine.url, connect_args={"options": "-c idle_in_transaction_session_timeout=1000"})
+    yield engine
+    engine.dispose()
+
+
+def _hold_lock(engine):
+    seen = []
+
+    @sync._serialized_sync
+    def operation(db):
+        time.sleep(2.5)
+        with engine.connect() as other:
+            seen.append(other.execute(
+                text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": sync._SYNC_LOCK_KEY}).scalar_one())
+        return "terminada"
+
+    with sessionmaker(bind=engine)() as db:
+        return operation(db), seen[0]
+
+
+def test_lock_survives_longer_than_provider_idle_timeout(short_idle_engine, monkeypatch):
+    monkeypatch.setattr(sync, "_SYNC_LOCK_HEARTBEAT_SECONDS", 0.2)
+    assert _hold_lock(short_idle_engine) == ("terminada", False)
+    with short_idle_engine.connect() as after:
+        assert after.execute(
+            text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": sync._SYNC_LOCK_KEY}).scalar_one()
+
+
+def test_lost_lock_connection_does_not_fail_a_committed_sync(short_idle_engine, monkeypatch):
+    monkeypatch.setattr(sync, "_SYNC_LOCK_HEARTBEAT_SECONDS", 60)
+    assert _hold_lock(short_idle_engine)[0] == "terminada"
