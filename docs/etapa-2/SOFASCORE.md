@@ -18,3 +18,8 @@ SofaScore restringen la extracción y se observaron respuestas 403. No se hizo
 ninguna consulta real para este cambio ni se sortean bloqueos. Mantener `{}`
 hasta comprobar autorización y un ID por un medio permitido. No cambia Render
 ni la configuración de producción automáticamente.
+
+El enriquecimiento del sync se limita al año y tipo de torneo vigente y sólo
+enlaza si coinciden local, visitante y fecha UTC exacta con un único evento.
+Una fecha ausente/distinta o eventos ambiguos conservan el enlace previo: no se
+adivina el ID de un aplazamiento ni se sobrescriben partidos históricos.
