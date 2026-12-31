@@ -7,13 +7,14 @@ fixtures, resultados, tabla, alineaciones con posiciones en cancha, eventos
 
 Competencia Liga MX = 141.
 """
-import time
+import time  # noqa: F401
+import requests  # noqa: F401
 import logging
 from datetime import datetime, timezone
 from typing import Optional, Dict, List, Any
-import requests
 
 from app.scrapers.base import BaseScraper
+from app.scrapers.source_http import fetch, InvalidSourceData
 
 logger = logging.getLogger(__name__)
 
@@ -91,17 +92,7 @@ class Scores365Scraper(BaseScraper):
         merged = dict(COMMON_PARAMS)
         if params:
             merged.update(params)
-        for attempt in range(retries):
-            try:
-                r = requests.get(url, headers=self._headers, params=merged, timeout=20)  # type: ignore[arg-type]
-                r.raise_for_status()
-                return r.json()  # type: ignore[no-any-return]
-            except Exception as e:
-                logger.warning(f"365scores request fallo ({attempt+1}/{retries}): {url} - {e}")
-                if attempt == retries - 1:
-                    raise
-                time.sleep(2 ** attempt)
-        return {}
+        return fetch(url, source="365scores", headers=self._headers, params=merged, retries=retries)  # type: ignore[no-any-return]
 
     # ---------- Catalogo base ----------
     def _standings_raw(self) -> Dict:
@@ -134,6 +125,9 @@ class Scores365Scraper(BaseScraper):
         for block in data.get("standings", []):
             for i, row in enumerate(block.get("rows", [])):
                 c = row.get("competitor", {})
+                required = ("position", "gamePlayed", "gamesWon", "gamesEven", "gamesLost", "for", "against", "points")
+                if not c.get("name") or any(not isinstance(row.get(k), (int, float)) for k in required):
+                    raise InvalidSourceData("Tabla incompleta")
                 gf = int(row.get("for", 0) or 0)
                 ga = int(row.get("against", 0) or 0)
                 standings.append({
@@ -163,7 +157,7 @@ class Scores365Scraper(BaseScraper):
                 if name and name not in stadiums:
                     stadiums[name] = {"name": name, "city": v.get("shortName") or None}
         except Exception as e:
-            logger.warning(f"365scores stadiums fallo: {e}")
+            logger.warning(f"365scores stadiums fallo: {type(e).__name__}")
         return list(stadiums.values())
 
     def get_players(self, competitor_ids: Optional[List[int]] = None) -> List[Dict]:
@@ -178,35 +172,38 @@ class Scores365Scraper(BaseScraper):
         # Detecta la temporada vigente (seasonNum mas frecuente en fixtures)
         # para NO mezclar torneos (ej. Clausura vs Apertura).
         current_season = season_id
-        try:
-            fixtures = self._get_json("games/fixtures/", {"competitions": COMPETITION_ID})
-            if current_season is None:
-                from collections import Counter
-                counts = Counter(g.get("seasonNum") for g in fixtures.get("games", []) if g.get("seasonNum") is not None)
-                current_season = counts.most_common(1)[0][0] if counts else None
-        except Exception as e:
-            logger.warning(f"365scores fixtures fallo: {e}")
-            fixtures = {"games": []}
-
+        fixtures = self._get_json("games/fixtures/", {"competitions": COMPETITION_ID})
+        results = self._get_json("games/results/", {"competitions": COMPETITION_ID})
+        if not isinstance(fixtures.get("games"), list) or not isinstance(results.get("games"), list):
+            raise InvalidSourceData("Calendario o resultados incompletos")
+        if current_season is None:
+            from collections import Counter
+            counts = Counter(g.get("seasonNum") for g in fixtures["games"] if g.get("seasonNum") is not None)
+            current_season = counts.most_common(1)[0][0] if counts else None
+            if current_season is None and results["games"]:
+                raise InvalidSourceData("No se pudo identificar la temporada")
         matches = {}
-        sources = [fixtures]
-        try:
-            sources.append(self._get_json("games/results/", {"competitions": COMPETITION_ID}))
-        except Exception as e:
-            logger.warning(f"365scores results fallo: {e}")
+        sources = [fixtures, results]
 
         for data in sources:
             for g in data.get("games", []):
                 gid = g.get("id")
-                if not gid or gid in matches:
+                if not gid:
+                    raise InvalidSourceData("Partido sin id")
+                if gid in matches:
                     continue
                 # Filtra a la temporada vigente (Apertura 2026)
                 if current_season is not None and g.get("seasonNum") != current_season:
                     continue
                 home = g.get("homeCompetitor", {})
                 away = g.get("awayCompetitor", {})
+                if not home.get("name") or not away.get("name") or _parse_date(g.get("startTime")) is None or g.get("statusGroup") is None:
+                    raise InvalidSourceData("Partido incompleto")
                 hs = home.get("score")
                 as_ = away.get("score")
+                if _status_from_group(g) == "finished" and any(
+                        not isinstance(v, (int, float)) or v < 0 for v in (hs, as_)):
+                    raise InvalidSourceData("Resultado incompleto")
                 matches[gid] = {
                     "event_id": gid,
                     "home_team_id": int(home.get("id")) if home.get("id") else None,
@@ -226,7 +223,10 @@ class Scores365Scraper(BaseScraper):
 
     # ---------- Detalle por partido ----------
     def _game_raw(self, game_id) -> Dict:
-        return self._get_json("game/", {"gameId": game_id}).get("game", {})  # type: ignore[no-any-return]
+        game = self._get_json("game/", {"gameId": game_id}).get("game")
+        if not isinstance(game, dict) or not game:
+            raise InvalidSourceData("Detalle vacío")
+        return game
 
     def get_game(self, game_id) -> Dict:
         """Detalle crudo del partido (un request). Util para extraer en una sola
@@ -566,7 +566,7 @@ class Scores365Scraper(BaseScraper):
         try:
             data = self._get_json("news/", {"competitions": COMPETITION_ID})
         except Exception as e:
-            logger.warning(f"365scores news fallo: {e}")
+            logger.warning(f"365scores news fallo: {type(e).__name__}")
             return []
         out = []
         for n in data.get("news", []) or []:
@@ -638,7 +638,7 @@ class Scores365Scraper(BaseScraper):
         try:
             data = self._get_json("transfers/", {"competitions": COMPETITION_ID})
         except Exception as e:
-            logger.warning(f"365scores transfers fallo: {e}")
+            logger.warning(f"365scores transfers fallo: {type(e).__name__}")
             return empty
 
         competitors = {c["id"]: c for c in data.get("competitors", []) if c.get("id")}

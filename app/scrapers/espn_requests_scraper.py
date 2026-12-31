@@ -1,7 +1,9 @@
-import time, requests, logging
+import time, logging
+import requests  # noqa: F401
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from app.scrapers.base import BaseScraper
+from app.scrapers.source_http import fetch, InvalidSourceData
 
 
 def _to_naive_utc(raw_date: str):
@@ -56,17 +58,7 @@ class ESPNRequestsScraper(BaseScraper):
         return "espn_requests"
 
     def _get_json(self, url, params=None, retries=3):
-        for attempt in range(retries):
-            try:
-                r = requests.get(url, headers=self._headers, params=params, timeout=20)
-                r.raise_for_status()
-                return r.json()
-            except Exception as e:
-                logger.warning(f"Request failed (attempt {attempt + 1}/{retries}): {url} - {e}")
-                if attempt == retries - 1:
-                    raise
-                time.sleep(2**attempt)
-        return {}
+        return fetch(url, source="espn", headers=self._headers, params=params, retries=retries)
 
     def get_teams(self) -> List[Dict]:
         data = self._get_json("https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/teams", {"region": "mx", "lang": "es"})
@@ -75,6 +67,8 @@ class ESPNRequestsScraper(BaseScraper):
             for league in sport.get("leagues", []):
                 for t in league.get("teams", []):
                     team = t.get("team", {})
+                    if not str(team.get("id", "")).isdigit() or not (team.get("displayName") or team.get("name")):
+                        raise InvalidSourceData("Equipo sin identidad")
                     venue = team.get("venue", {})
                     logos = team.get("logos") or []
                     logo_url = logos[0].get("href") if logos else None
@@ -107,6 +101,11 @@ class ESPNRequestsScraper(BaseScraper):
             for i, entry in enumerate(child.get("standings", {}).get("entries", [])):
                 team = entry.get("team", {})
                 stats = {s.get("name"): s.get("value") for s in entry.get("stats", [])}
+                required = (("rank", "order"), ("gamesPlayed", "games"), ("wins",), ("ties", "draws"),
+                            ("losses",), ("pointsFor", "goalsFor"), ("pointsAgainst", "goalsAgainst"), ("points",))
+                if not (team.get("displayName") or team.get("name")) or any(
+                        not any(isinstance(stats.get(k), (int, float)) for k in aliases) for aliases in required):
+                    raise InvalidSourceData("Tabla incompleta")
                 standings.append(
                     {
                         "position": int(g(stats, ["rank", "order"])) or i + 1,
@@ -144,9 +143,11 @@ class ESPNRequestsScraper(BaseScraper):
             try:
                 data = self._get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/teams/{tid}/roster", {"region": "mx", "lang": "es"})
             except Exception as e:
-                print(f"⚠️ roster {tid}: {e}")
+                print(f"⚠️ roster {tid}: {type(e).__name__}")
                 continue
             for ath in data.get("athletes", []):
+                if not str(ath.get("id", "")).isdigit() or not ath.get("displayName"):
+                    raise InvalidSourceData("Jugador sin identidad")
                 country = ath.get("country") or {}
                 nationality = ath.get("citizenship") or (country.get("name") if isinstance(country, dict) else None)
                 players.append(
@@ -174,6 +175,10 @@ class ESPNRequestsScraper(BaseScraper):
         tnames = {t["name"] for t in teams}
         matches = {}
 
+        def st_valid(ev):
+            st = ev.get("status", {}).get("type", {})
+            return bool(st) and ("state" in st or "completed" in st)
+
         def ps(v):
             if v is None or v == "":
                 return None
@@ -198,25 +203,29 @@ class ESPNRequestsScraper(BaseScraper):
             ranges.append((start, end))
         for start, end in ranges:
             url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?region=mx&lang=es&dates={start}-{end}"
-            try:
-                data = self._get_json(url)
-            except Exception as e:
-                print(f"⚠️ {start}-{end}: {e}")
-                continue
+            data = self._get_json(url)
+            if not isinstance(data.get("events"), list):
+                raise InvalidSourceData("Ventana sin lista de partidos")
             for ev in data.get("events", []):
                 eid = ev.get("id")
-                if not eid or eid in matches:
+                if not eid:
+                    raise InvalidSourceData("Partido sin id")
+                if eid in matches:
                     continue
-                comp = ev.get("competitions", [{}])[0]
+                if not ev.get("competitions") or not isinstance(ev.get("status", {}).get("type"), dict):
+                    raise InvalidSourceData("Partido sin competición o estado")
+                comp = ev["competitions"][0]
                 home: dict[str, Any] = next((c for c in comp.get("competitors", []) if c.get("homeAway") == "home"), {})
                 away: dict[str, Any] = next((c for c in comp.get("competitors", []) if c.get("homeAway") == "away"), {})
                 hn = home.get("team", {}).get("displayName", "")
                 an = away.get("team", {}).get("displayName", "")
-                if hn not in tnames or an not in tnames:
-                    continue
+                if hn not in tnames or an not in tnames or not st_valid(ev):
+                    raise InvalidSourceData("Partido sin equipos o estado válido")
                 st = ev.get("status", {}).get("type", {})
                 status = "finished" if st.get("completed") else "live" if st.get("state") == "in" else "scheduled"
                 md = _to_naive_utc(ev.get("date"))
+                if md is None or (status == "finished" and (ps(home.get("score")) is None or ps(away.get("score")) is None)):
+                    raise InvalidSourceData("Partido sin fecha o resultado")
                 matches[eid] = {
                     "event_id": eid,
                     "home_team_id": int(home.get("team", {}).get("id")) if home.get("team", {}).get("id") else None,
@@ -238,7 +247,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            print(f"⚠️ live matches: {e}")
+            print(f"⚠️ live matches: {type(e).__name__}")
             return []
         live = []
         for ev in data.get("events", []):
@@ -270,7 +279,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            print(f"⚠️ matches by date {date_str}: {e}")
+            print(f"⚠️ matches by date {date_str}: {type(e).__name__}")
             return []
         matches = []
         for ev in data.get("events", []):
@@ -301,7 +310,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            print(f"⚠️ match stats {event_id}: {e}")
+            print(f"⚠️ match stats {event_id}: {type(e).__name__}")
             return []
         stats = []
         for team in data.get("boxscore", {}).get("teams", []):
@@ -351,7 +360,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            logger.warning(f"match lineups {event_id}: {e}")
+            logger.warning(f"match lineups {event_id}: {type(e).__name__}")
             if strict:
                 raise
             return {"event_id": event_id, "teams": []}
@@ -389,7 +398,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            logger.warning(f"match events {event_id}: {e}")
+            logger.warning(f"match events {event_id}: {type(e).__name__}")
             if strict:
                 raise
             return []
@@ -436,7 +445,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            logger.warning(f"match live {event_id}: {e}")
+            logger.warning(f"match live {event_id}: {type(e).__name__}")
             return {"event_id": event_id, "status": "unknown"}
         header = data.get("header", {}) or {}
         comp = (header.get("competitions") or [{}])[0]
@@ -475,7 +484,7 @@ class ESPNRequestsScraper(BaseScraper):
         try:
             data = self._get_json(url)
         except Exception as e:
-            logger.warning(f"team season stats {team_id} {year}: {e}")
+            logger.warning(f"team season stats {team_id} {year}: {type(e).__name__}")
             return {"team_id": int(team_id), "season_year": year, "categories": {}}
         categories = {}
         for cat in data.get("splits", {}).get("categories", []):
