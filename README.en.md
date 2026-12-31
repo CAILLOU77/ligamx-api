@@ -130,7 +130,7 @@ Querying a provider does not give you the right to republish its data. Before yo
 - ESPN does not publish the matchday: `week_number` is approximate when a week has two rounds.
 - The top scorers table includes Liguilla (playoff) goals.
 - An empty list is normal in a new database or at the start of a tournament.
-- The `demo` source of `/sync` tries to reach providers. To work offline, use `examples/cargar_datos.py`.
+- The `demo` source of `/sync` uses no internet but only has four teams. For a more useful fictional load, use `examples/cargar_datos.py`.
 
 ## Tests
 
@@ -173,7 +173,10 @@ python -m pytest -q tests/test_season.py -k offset
 - [Security policy](SECURITY.md#english): do not publish a vulnerability in an issue
 - [Changelog](CHANGELOG.md) and [project status](docs/ESTADO.md) (in Spanish)
 
-**Licence:** pending confirmation by the owner. Until a `LICENSE` file exists, there is no general permission to reuse the
-code. See the [options and third-party materials](docs/FUENTES.md) (in Spanish).
+**Licence:** [MIT](LICENSE), for this project's own code and documentation only. Sports data, images, crests, trademarks and
+third-party materials [are excluded](NOTICE.md#english); see their [terms](docs/FUENTES.md) (in Spanish).
+
+**AI assistants:** part of the code and documentation was made with Kiro, GitHub Copilot and Viktor.
+[Scope and review](docs/FUENTES.md#uso-de-asistentes-de-ia) (in Spanish).
 
 Created by [Brandon Farid Leon Espinoza](https://github.com/CAILLOU77) · [Bot that uses this API](https://github.com/CAILLOU77/survivor-ligamx-bot)
