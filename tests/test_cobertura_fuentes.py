@@ -9,6 +9,7 @@ import requests
 from app.scrapers import extras_scraper as extras
 from app.scrapers import news_scraper as news
 from app.scrapers import sofascore_scraper as sofa
+from app.scrapers import source_http
 
 
 def test_rss_deduplica_ordena_y_conserva_metadatos(monkeypatch):
@@ -29,6 +30,9 @@ def test_rss_deduplica_ordena_y_conserva_metadatos(monkeypatch):
         ]),
         SimpleNamespace(entries=[]),
     ]
+    for feed in feeds:
+        feed.bozo = False
+    monkeypatch.setattr(news, "fetch", Mock(return_value=b"<rss/>"))
     parse = Mock(side_effect=feeds)
     monkeypatch.setattr(news.feedparser, "parse", parse)
     result = news.fetch_news(limit=3)
@@ -44,12 +48,14 @@ def test_rss_deduplica_ordena_y_conserva_metadatos(monkeypatch):
 
 
 def test_rss_limite_y_feed_caido_no_ocultan_otro_feed(monkeypatch):
+    monkeypatch.setattr(news, "fetch", Mock(side_effect=[requests.Timeout("timeout sintético"), b"<rss/>", b"<rss/>"]))
     monkeypatch.setattr(news.feedparser, "parse", Mock(side_effect=[
-        requests.Timeout("timeout sintético"),
-        SimpleNamespace(entries=[{"link": "https://example.test/1", "title": "Válida"}]),
-        SimpleNamespace(entries=[{"link": "https://example.test/2", "title": "Otra"}]),
+        SimpleNamespace(bozo=False, entries=[{"link": "https://example.test/1", "title": "Válida"}]),
+        SimpleNamespace(bozo=False, entries=[{"link": "https://example.test/2", "title": "Otra"}]),
     ]))
-    assert [n["title"] for n in news.fetch_news(limit=1)] == ["Válida"]
+    result = news.fetch_news(limit=1)
+    assert [n["title"] for n in result] == ["Válida"]
+    assert len(result.stale_sources) == 1
 
 
 @pytest.mark.parametrize("entry,expected", [
@@ -66,11 +72,13 @@ def test_rss_fecha_invalida_es_opcional(value):
     assert news._published_to_dt({"published_parsed": value}) is None
 
 
-def mock_transport(monkeypatch, module, payload):
-    response = Mock()
+def mock_transport(monkeypatch, payload):
+    """Sustituye solo requests.get; reintentos y validación de source_http son reales."""
+    response = Mock(status_code=200, headers={})
     response.json.return_value = payload
     get = Mock(return_value=response)
-    monkeypatch.setattr(module.requests, "get", get)
+    monkeypatch.setattr(source_http.requests, "get", get)
+    monkeypatch.setattr(source_http.time, "sleep", lambda _: None)
     return get, response
 
 
@@ -83,7 +91,7 @@ def test_highlights_transforman_campos_y_no_necesitan_fallback(monkeypatch):
         "strThumb": "https://example.test/imagen", "strVideo": "https://example.test/video",
         "strPoster": "",
     }
-    get, response = mock_transport(monkeypatch, extras, {"events": [event, {"idEvent": "sin-multimedia"}]})
+    get, response = mock_transport(monkeypatch, {"events": [event, {"idEvent": "sin-multimedia"}]})
     result = extras.get_highlights()
     assert result == [{
         "event_id": "e1", "title": "Local vs Visitante", "round": "3", "season": "2026",
@@ -98,7 +106,7 @@ def test_highlights_transforman_campos_y_no_necesitan_fallback(monkeypatch):
 
 
 def test_highlights_fallback_filtra_competicion(monkeypatch):
-    get, response = mock_transport(monkeypatch, extras, {})
+    get, response = mock_transport(monkeypatch, {})
     response.json.side_effect = [
         {"events": []},
         {"response": [
@@ -117,7 +125,7 @@ def test_highlights_fallback_filtra_competicion(monkeypatch):
 
 @pytest.mark.parametrize("score,expected", [("0", 0), ("2", 2), (None, None), ("-", None)])
 def test_calendario_convierte_marcadores_sin_inventarlos(monkeypatch, score, expected):
-    mock_transport(monkeypatch, extras, {"events": [{"idEvent": "e1", "intHomeScore": score}]})
+    mock_transport(monkeypatch, {"events": [{"idEvent": "e1", "intHomeScore": score}]})
     result = extras.get_upcoming_events()
     assert result[0]["event_id"] == "e1"
     assert result[0]["home_score"] == expected
@@ -125,7 +133,7 @@ def test_calendario_convierte_marcadores_sin_inventarlos(monkeypatch, score, exp
 
 
 def test_assets_numeros_opcionales_y_busqueda_por_id(monkeypatch):
-    mock_transport(monkeypatch, extras, {"teams": [
+    mock_transport(monkeypatch, {"teams": [
         {"idESPN": "42", "strTeam": "Equipo sintético", "intFormedYear": "1900",
          "intStadiumCapacity": "50000", "strDescriptionES": "Descripción", "strEquipment": "camiseta"},
         {"idESPN": "no", "intFormedYear": "?", "intStadiumCapacity": ""},
@@ -143,18 +151,17 @@ def test_assets_numeros_opcionales_y_busqueda_por_id(monkeypatch):
 
 
 def test_sofascore_pagina_rondas_hasta_vacia(monkeypatch):
-    get, response = mock_transport(monkeypatch, sofa, {})
+    get, response = mock_transport(monkeypatch, {})
     response.json.side_effect = [{"events": [{"id": 1}]}, {"events": [{"id": 2}]}, {"events": []}]
-    monkeypatch.setattr(sofa.time, "sleep", lambda _: None)
     assert sofa.get_events(season_id=123) == [{"id": 1}, {"id": 2}]
     assert [call.args[0].split("/")[-1] for call in get.call_args_list] == ["1", "2", "3"]
-    assert all("/season/123/" in call.args[0] and call.kwargs["timeout"] == 30 for call in get.call_args_list)
+    assert all("/season/123/" in call.args[0] and call.kwargs["timeout"] == 20 for call in get.call_args_list)
     assert response.raise_for_status.call_count == 3
 
 
 @pytest.mark.parametrize("status", [404, 503])
 def test_sofascore_solo_404_termina_paginacion(monkeypatch, status):
-    get, response = mock_transport(monkeypatch, sofa, {})
+    get, response = mock_transport(monkeypatch, {})
     response.status_code = status
     response.raise_for_status.side_effect = requests.HTTPError(response=response)
     if status == 404:
@@ -162,16 +169,17 @@ def test_sofascore_solo_404_termina_paginacion(monkeypatch, status):
     else:
         with pytest.raises(requests.HTTPError):
             sofa.get_events()
-    assert get.call_count == 1
+    # 404 es definitivo; 503 se reintenta un número acotado de veces.
+    assert get.call_count == (1 if status == 404 else source_http.MAX_ATTEMPTS)
 
 
 @pytest.mark.parametrize("method,suffix", [
     ("get_match_details", ""), ("get_match_incidents", "/incidents"), ("get_lineups", "/lineups"),
 ])
 def test_sofascore_detalle_conserva_payload(monkeypatch, method, suffix):
-    get, response = mock_transport(monkeypatch, sofa, {"fixture": {"id": 321}})
+    get, response = mock_transport(monkeypatch, {"fixture": {"id": 321}})
     assert getattr(sofa, method)(321) == {"fixture": {"id": 321}}
-    get.assert_called_once_with(f"https://www.sofascore.com/api/v1/event/321{suffix}", headers=sofa.HEADERS, timeout=30)
+    get.assert_called_once_with(f"https://www.sofascore.com/api/v1/event/321{suffix}", headers=sofa.HEADERS, params=None, timeout=20)
     response.raise_for_status.assert_called_once()
 
 
@@ -180,7 +188,7 @@ def test_sofascore_agrega_goles_asistencias_tarjetas_y_partidos_unicos(monkeypat
                "awayTeam": {"name": "Visitante"}} for eid, status in [(1, "finished"), (2, "finished"), (3, "inprogress")]]
     scorer = {"id": 10, "name": "Goleador"}
     assistant = {"id": 11, "name": "Asistente"}
-    get, response = mock_transport(monkeypatch, sofa, {})
+    get, response = mock_transport(monkeypatch, {})
     response.json.side_effect = [
         {"events": events}, {"events": []},
         {"incidents": [
@@ -191,7 +199,6 @@ def test_sofascore_agrega_goles_asistencias_tarjetas_y_partidos_unicos(monkeypat
         ]},
         {"incidents": [{"incidentType": "goal", "isHome": True, "player": scorer}]},
     ]
-    monkeypatch.setattr(sofa.time, "sleep", lambda _: None)
     result = sofa.get_player_stats()
     assert result[0] == {"player_id": 10, "player_name": "Goleador", "team_name": "Local",
                          "goals": 3, "assists": 0, "yellow_cards": 1, "red_cards": 0, "matches_played": 2}

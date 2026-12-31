@@ -7,7 +7,7 @@ from app.scrapers.sync_all_stats import sync_all_stats
 
 
 def test_estadisticas_agregan_datos_validos_sin_contar_dos_veces_el_partido(db, monkeypatch):
-    db.add(models.Team(id=101, name="Local sintético"))
+    db.add_all([models.Team(id=101, name="Local sintético"), models.Team(id=102, name="Visitante sintético")])
     db.commit()
     goleador = {"athlete": {"id": "501", "displayName": "Goleador sintético"}}
     asistente = {"athlete": {"id": "502", "displayName": "Asistente sintético"}}
@@ -20,6 +20,9 @@ def test_estadisticas_agregan_datos_validos_sin_contar_dos_veces_el_partido(db, 
                 {"name": "accuratePasses", "displayValue": "1,000"},
                 {"name": "blockedShots", "displayValue": "-"},
             ],
+        }, {
+            "team": {"displayName": "Visitante sintético"},
+            "statistics": [{"name": "totalShots", "displayValue": "5"}],
         }]},
         "keyEvents": [
             {"scoringPlay": True, "team": {"displayName": "Local sintético"}, "participants": [goleador, asistente]},
@@ -32,11 +35,14 @@ def test_estadisticas_agregan_datos_validos_sin_contar_dos_veces_el_partido(db, 
     monkeypatch.setattr("app.scrapers.sync_all_stats.time.sleep", lambda _: None)
     sync_all_stats(db, [
         {"status": "scheduled", "event_id": "futuro"},
-        {"status": "finished"}, {"status": "finished", "event_id": "resumen-1"},
-    ], SimpleNamespace(_get_json=transport), {"Local sintético": 101}, season="Apertura 2026")
+        {"status": "finished"},
+        {"status": "finished", "event_id": "resumen-1", "home_team": "Local sintético",
+         "away_team": "Visitante sintético", "home_score": 2, "away_score": 0},
+    ], SimpleNamespace(_get_json=transport), {"Local sintético": 101, "Visitante sintético": 102}, season="Apertura 2026")
     transport.assert_called_once()
     assert transport.call_args.args[0].endswith("summary?event=resumen-1")
-    marcador = db.query(models.MatchStat).one()
+    assert db.query(models.MatchStat).filter_by(team_id=102).one().shots == 5
+    marcador = db.query(models.MatchStat).filter_by(team_id=101).one()
     assert marcador.event_id == "resumen-1" and marcador.team_id == 101
     assert marcador.season == "Apertura 2026"
     assert marcador.possession == 58.5 and marcador.shots == 12 and marcador.passes == 1000
