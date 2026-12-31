@@ -1,3 +1,4 @@
+from app.scrapers.source_http import fetch
 import requests
 from typing import Any
 import time
@@ -8,9 +9,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 
 def _get(url):
-    r = requests.get(url, headers=HEADERS, timeout=30)
-    r.raise_for_status()
-    return r.json()
+    return fetch(url, source="sofascore", headers=HEADERS)
 
 
 def get_events(season_id=SEASON_ID):
@@ -58,7 +57,7 @@ def get_player_stats(season_id=SEASON_ID, limit=100):
         try:
             data = _get(f"https://www.sofascore.com/api/v1/event/{eid}/incidents")
         except Exception as e:
-            print(f"⚠️ {eid}: {e}")
+            print(f"⚠️ {eid}: {type(e).__name__}")
             continue
         for inc in data.get("incidents", []):
             itype = inc.get("incidentType")
