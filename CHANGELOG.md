@@ -15,6 +15,7 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 - OpenAPI ya no promete Apertura 2026: remite a `/season` para conocer el torneo vigente y los datos cargados (#33).
 - `recover.py` documenta Neon como base de datos, Render como servicio web y las precauciones antes de ejecutarlo (#38).
 - La fuente `demo` de `/sync` carga sus datos sin conectar con ningún proveedor (#32).
+- **Cambio de contrato:** las fechas UTC de metadatos, resúmenes, noticias, goleadores, momios y partidos 365Scores incluyen `Z`, también bajo `/v1` (#35).
 
 ## 31 de diciembre de 2026
 

@@ -1,11 +1,12 @@
 """Vista de resumen ('dashboard'): todo lo clave de la temporada en UNA llamada.
 Ideal para la pantalla principal de una app o un bot."""
 from datetime import datetime, timezone
+from typing import cast
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.dependencies import resolve_season_id, resolve_season_label
-from app import models
+from app import models, schemas
 
 router = APIRouter()
 
@@ -19,7 +20,7 @@ def _team_brief(t):
 def _match_brief(m):
     return {
         "id": m.id,
-        "date": m.match_date,
+        "date": schemas.utc_isoformat(m.match_date),
         "week": m.week_number,
         "status": m.status,
         "home": _team_brief(m.home_team),
@@ -68,7 +69,7 @@ def dashboard(season: str = Query(None), db: Session = Depends(get_db)):
         "recent_results": [_match_brief(m) for m in recent],
         "latest_news": [
             {"title": n.title, "url": n.link, "image": n.image_url,
-             "source": n.source, "published_at": n.published_at}
+             "source": n.source, "published_at": schemas.utc_isoformat(cast(datetime | None, n.published_at))}
             for n in news
         ],
     }

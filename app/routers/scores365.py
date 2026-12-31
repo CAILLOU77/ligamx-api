@@ -1,4 +1,5 @@
 """Endpoints en vivo basados en 365Scores (datos frescos de Liga MX)."""
+from datetime import datetime
 from fastapi import APIRouter, Query, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -6,7 +7,7 @@ from app.scrapers.scores365_scraper import Scores365Scraper, LIGAMX_TEAM_NAME_MA
 from app.cache import cached
 from app.database import get_db
 from app.dependencies import resolve_season_label
-from app import models
+from app import models, schemas
 
 router = APIRouter(prefix="/365scores", tags=["365scores"])
 
@@ -27,7 +28,9 @@ def matches(week: int = Query(None, description="Filtra por jornada (roundNum)")
         data = [m for m in data if m.get("week") == week]
     if status:
         data = [m for m in data if m.get("status") == status]
-    return sorted(data, key=lambda m: (m.get("match_date") is None, m.get("match_date")))
+    data = sorted(data, key=lambda m: (m.get("match_date") is None, m.get("match_date")))
+    return [{**m, "match_date": schemas.utc_isoformat(m["match_date"])
+             if isinstance(m.get("match_date"), datetime) else m.get("match_date")} for m in data]
 
 
 @router.get("/standings")
