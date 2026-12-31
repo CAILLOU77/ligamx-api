@@ -1,0 +1,39 @@
+name: Propuesta · Feature request
+description: Una mejora para la API o su documentación. An improvement to the API or its docs.
+title: "[Propuesta] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No incluyas claves, cadenas de conexión ni datos personales. Please do not include secrets. English is welcome.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema · Problem
+      description: Qué intentas hacer y qué ocurre hoy.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Resultado deseado · Desired result
+      description: Si es una ruta nueva, incluye una petición y una respuesta de ejemplo con datos ficticios.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas · Alternatives
+  - type: textarea
+    id: fuente
+    attributes:
+      label: Fuente de datos y permiso · Data source and permission
+      description: Si necesita un proveedor nuevo, enlaza sus condiciones de uso.
+  - type: checkboxes
+    id: revision
+    attributes:
+      label: Revisión · Checklist
+      options:
+        - label: Retiré claves, cadenas de conexión y datos personales. I removed all secrets and personal data.
+          required: true
