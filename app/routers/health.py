@@ -5,7 +5,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models, cache
-from app.season import current_tournament, current_season_name, to_naive_utc
+from app.season import current_tournament, to_naive_utc
+from app.dependencies import latest_season
 from app.metrics import metrics
 from app.cache import cache_stats
 
@@ -52,13 +53,18 @@ def metrics_endpoint():
 @router.get("/season")
 def season_info(db: Session = Depends(get_db)):
     """Informacion del torneo vigente y de los datos cargados, para saber con
-    claridad QUE torneo esta sirviendo la API (Apertura vs Clausura)."""
+    claridad QUE torneo esta sirviendo la API (Apertura vs Clausura).
+    Los conteos y la fecha inicial pertenecen solo a loaded_season, elegida por
+    ano/torneo igual que /calendar y /standings, no por orden de insercion.
+    """
     tournament, year = current_tournament()
-    season = db.query(models.Season).order_by(models.Season.id.desc()).first()
-    total_matches = db.query(models.Match).count()
-    finished = db.query(models.Match).filter(models.Match.status == "finished").count()
+    season = latest_season(db)
+    # Sin temporada no se cuentan filas antiguas sin season_id.
+    matches = db.query(models.Match).filter(models.Match.season_id == (season.id if season else -1))
+    total_matches = matches.count()
+    finished = matches.filter(models.Match.status == "finished").count()
     first = (
-        db.query(models.Match)
+        matches
         .filter(models.Match.match_date.isnot(None))
         .order_by(models.Match.match_date)
         .first()
@@ -67,7 +73,7 @@ def season_info(db: Session = Depends(get_db)):
     first_date = to_naive_utc(first.match_date if first else None)
     started = bool(first_date and first_date <= now)
     return {
-        "tournament_now": current_season_name(),
+        "tournament_now": f"{tournament} {year}",
         "tournament_type": tournament,
         "year": year,
         "loaded_season": season.name if season else None,
