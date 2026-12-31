@@ -13,9 +13,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Instalar dependencias antes del corte
-        run: python -m pip install -r requirements-dev.txt
+        run: |
+          python -m pip install -r requirements-dev.txt playwright==1.66.1
+          python -m playwright install --with-deps chromium
       - name: Arrancar, cargar SQLite y recorrer todo OpenAPI sin IPv4 ni IPv6
         run: python scripts/probar_sin_red.py --kernel --output prueba-sin-red.json
+      - name: Swagger abre y ejecuta una ruta con el navegador sin salidas externas
+        run: python scripts/probar_swagger_sin_red.py
       - name: Conservar prueba por ruta
         if: always()
         uses: actions/upload-artifact@v4

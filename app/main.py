@@ -177,7 +177,9 @@ if synthetic_mode():
     from fastapi.openapi.docs import get_swagger_ui_html
     from fastapi.responses import RedirectResponse
     from fastapi.staticfiles import StaticFiles
-    from swagger_ui_bundle import swagger_ui_path
+    from importlib.resources import files
+
+    swagger_ui_path = str(files("swagger_ui").joinpath("static"))
 
     app.description += ("\n\nMODO SINTÉTICO: todos los datos son propios, ficticios y deterministas. "
                         "Ninguna ruta de proveedor devuelve datos de ese proveedor en este modo.")

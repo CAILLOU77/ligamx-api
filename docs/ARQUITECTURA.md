@@ -202,7 +202,11 @@ app. Añade contadores HTTP, DNS y connect para detectar intentos capturados por
 código de enriquecimiento; un status 200 por sí solo no prueba ausencia de red.
 El recorrido usa SQLite nueva, auth local, los dos prefijos y SSE finito, y
 comprueba que JS/CSS de Swagger se sirven localmente. La CI añade el gate
-`Modo sintético sin red` con el inventario por ruta como artefacto.
+`Modo sintético sin red` con el inventario por ruta como artefacto. Además,
+`scripts/probar_swagger_sin_red.py` abre Chromium con las salidas externas
+bloqueadas y usa los controles reales «Try it out» y «Execute» de `/health`;
+esto detecta assets presentes pero incompatibles con la versión de OpenAPI.
+Playwright/Chromium son herramientas opcionales de CI, no dependencias runtime.
 
 La prueba cubre las 217 operaciones del catálogo OpenAPI actual (109 sin
 prefijo y 108 bajo `/v1`; `/version` solo existe sin prefijo). Una ruta añadida
@@ -231,7 +235,7 @@ hacen fallar la prueba para exigir un caso, no se omiten.
   proveedores reales. No se cambian sus límites ni se intenta evadirlos.
 - `/docs` sirve Swagger local; `/redoc` redirige a esa documentación offline.
   Este cambio solo aplica a synthetic. La instalación debe completarse **antes**
-  del corte, incluido `swagger-ui-bundle`; no requiere Node, Redis o PostgreSQL.
+  del corte, incluido `swagger-ui-py`; no requiere Node, Redis o PostgreSQL.
 
 ## Despliegue y reversión: requieren autorización de Brandon
 

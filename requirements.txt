@@ -23,4 +23,4 @@ slowapi>=0.1.9
 redis>=5.0.0
 
 # Recursos locales para Swagger UI sin CDN en modo sintético.
-swagger-ui-bundle==1.1.0
+swagger-ui-py==25.7.1
