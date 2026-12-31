@@ -28,12 +28,14 @@ encontramos un permiso que cubra ese uso.
 
 ### Calendario oficial
 
-El repositorio ya no incluye el PDF. El original está en el servidor donde la Liga MX publica sus documentos, según los indicios de abajo:
-[calendario del Apertura 2026](https://d1ezr1jf3kzw59.cloudfront.net/docs/publicaciones/ligamx/2026-2027/1/calendario-liga-mx-torneo-apertura-2026.pdf).
-El 31 de diciembre de 2026 respondió HTTP 200 y era idéntico a la copia retirada (mismo SHA-256). `ligamx.net` no respondió
-desde nuestro entorno; la relación de ese servidor con la Liga MX se deduce de su ruta (`publicaciones/ligamx`), del aviso de
-[TUDN](https://www.tudn.com/futbol/liga-mx/liga-mx-revela-calendario-apertura-2026), que lo enlaza como calendario completo, y de
-una página de `ligamx.net` que lo cita, vista solo en un buscador.
+El repositorio ya no incluye el PDF. La Liga MX lo anunció el 9 de junio de 2026 desde
+[su cuenta verificada en X](https://x.com/LigaBBVAMX/status/2064526630467338490), y el archivo original sigue disponible:
+[calendario del Apertura 2026 (PDF)](https://d1ezr1jf3kzw59.cloudfront.net/docs/publicaciones/ligamx/2026-2027/1/calendario-liga-mx-torneo-apertura-2026.pdf).
+
+El 31 de diciembre de 2026 los dos enlaces respondieron HTTP 200 y el PDF era idéntico a la copia retirada (mismo SHA-256).
+`ligamx.net` no respondió desde nuestro entorno. Que ese servidor sea de la Liga MX es una deducción: por su ruta
+(`publicaciones/ligamx`) y porque [TUDN](https://www.tudn.com/futbol/liga-mx/liga-mx-revela-calendario-apertura-2026) lo
+enlaza como calendario completo.
 
 No encontramos permiso para redistribuirlo. Sigue en versiones anteriores del historial
 de Git, que no se reescribió; la licencia MIT no lo cubre.
