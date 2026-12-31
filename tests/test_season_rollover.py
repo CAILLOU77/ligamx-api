@@ -132,9 +132,14 @@ class TournamentSource:
 
     def _get_json(self, url, *args, **kwargs):
         return {
-            "boxscore": {"teams": [{"team": {"displayName": "Equipo Uno"}, "statistics": [
-                {"name": "totalShots", "displayValue": str(self.goals + 4)},
-            ]}]},
+            "boxscore": {"teams": [
+                {"team": {"displayName": "Equipo Uno"}, "statistics": [
+                    {"name": "totalShots", "displayValue": str(self.goals + 4)},
+                ]},
+                {"team": {"displayName": "Equipo Dos"}, "statistics": [
+                    {"name": "totalShots", "displayValue": "3"},
+                ]},
+            ]},
             "keyEvents": [{"scoringPlay": True, "team": {"displayName": "Equipo Uno"},
                            "participants": [{"athlete": {"id": "10", "displayName": "Jugador Prueba"}}]} for _ in range(self.goals)],
         }
@@ -199,7 +204,8 @@ def test_sync_integral_separa_torneos_y_preserva_historico(client, db, isolated_
         assert len(stats) == 1 and stats[0]["goals"] == source.goals
         assert stats[0]["season"] == label
         match_stats = db.query(models.MatchStat).filter_by(season=label).all()
-        assert len(match_stats) == 1 and match_stats[0].shots == source.goals + 4
+        assert {row.team_id: row.shots for row in match_stats} == {1: source.goals + 4, 2: 3}
+        assert len(match_stats) == 2
         scorers = client.get(f"{prefix}/top-scorers", params={"season": label}).json()
         assert len(scorers) == 1 and scorers[0]["goals"] == source.goals
     assert client.get(f"{prefix}/calendar").json()["season"] == "Clausura 2027"
