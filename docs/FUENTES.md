@@ -11,24 +11,34 @@ encontramos un permiso que cubra ese uso.
 
 | Qué | ¿Se puede reutilizar? |
 |---|---|
-| Código propio | **Pendiente.** Falta el archivo `LICENSE`; ver [opciones](#licencia-del-código) |
-| Datos ficticios de `examples/` y `tests/` | Como el código, cuando tenga licencia |
+| Código y documentación propios | Sí, con [licencia MIT](../LICENSE) y este [alcance](../NOTICE.md) |
+| Datos ficticios de `examples/` y `tests/` | Sí, con la misma licencia |
 | Dependencias de Python | Sí, cada una con su licencia |
 | Datos, noticias, fotos y escudos de terceros | **No** los cubre la licencia del código |
-| Calendario oficial en PDF | **Permiso pendiente.** Se propone sustituirlo por un enlace |
+| Calendario oficial en PDF | **No.** Se retiró y se enlaza el [original](#calendario-oficial) |
 
 ## Material dentro del repositorio
 
 | Material | Origen | Condiciones | Estado |
 |---|---|---|---|
-| `app/`, `scripts/`, `tests/`, `alembic/`, documentación | Propio. Historial: 110 commits del titular, con los nombres Brandon Leon, Brandon Farid Leon Espinoza, BRUCEWAYNE0180 y CAILLOU77; 54 de Kiro Agent y 2 de Copilot | Sin `LICENSE`. `pyproject.toml` ya declara MIT, sin texto que lo respalde | Pendiente: el titular confirma que los cuatro nombres son suyos y que puede licenciar lo generado con asistentes |
+| `app/`, `scripts/`, `tests/`, `alembic/`, documentación | Propio. Historial: 110 commits del titular, con los nombres Brandon Leon, Brandon Farid Leon Espinoza, BRUCEWAYNE0180 y CAILLOU77; 54 de Kiro Agent y 2 de Copilot | [MIT](../LICENSE) | El titular confirmó el 31 de diciembre de 2026 que los cuatro nombres son suyos y que dirigió y revisó el trabajo de Kiro y Copilot. Ver [asistentes](#uso-de-asistentes-de-ia) |
 | `portada.svg` | Creada para el proyecto en el PR [#13](https://github.com/CAILLOU77/ligamx-api/pull/13); no incluye escudos ni imágenes externas | Como el código | Revisado |
-| `calendario-liga-mx-torneo-apertura-2026.pdf` | Documento de la Liga MX creado el 9 de junio de 2026, según sus metadatos. Se subió en el commit `8fd07d6` | El PDF no trae licencia. El pie de [ligamx.net](https://ligamx.net/) dice «Prohibida la reproducción total o parcial», según la copia de un buscador: el sitio no respondió desde nuestro entorno | **Permiso pendiente** |
 | `docs/etapa-1/cache-evidence/` | Mediciones propias con datos sintéticos | Como el código | Revisado |
 | Nombres de equipos, estadios y jugadores en el código y en `demo` | Hechos públicos | Las marcas pertenecen a sus titulares | Revisado |
 
-El código no lee el PDF. **Propuesta:** retirarlo y enlazar [ligamx.net](https://ligamx.net/). No se retiró en
-esta etapa porque es decisión del titular. Borrarlo de `main` no lo elimina del historial de Git.
+### Calendario oficial
+
+El repositorio ya no incluye el PDF. La Liga MX lo anunció el 9 de junio de 2026 desde
+[su cuenta verificada en X](https://x.com/LigaBBVAMX/status/2064526630467338490), y el archivo original sigue disponible:
+[calendario del Apertura 2026 (PDF)](https://d1ezr1jf3kzw59.cloudfront.net/docs/publicaciones/ligamx/2026-2027/1/calendario-liga-mx-torneo-apertura-2026.pdf).
+
+El 31 de diciembre de 2026 los dos enlaces respondieron HTTP 200 y el PDF era idéntico a la copia retirada (mismo SHA-256).
+`ligamx.net` no respondió desde nuestro entorno. Que ese servidor sea de la Liga MX es una deducción: por su ruta
+(`publicaciones/ligamx`) y porque [TUDN](https://www.tudn.com/futbol/liga-mx/liga-mx-revela-calendario-apertura-2026) lo
+enlaza como calendario completo.
+
+No encontramos permiso para redistribuirlo. Sigue en versiones anteriores del historial
+de Git, que no se reescribió; la licencia MIT no lo cubre.
 
 ## Proveedores externos
 
@@ -75,20 +85,31 @@ la de `psycopg2-binary`.
 
 ## Licencia del código
 
-**Decisión pendiente del titular.** No se añadió `LICENSE`. Sin él, publicar el código permite verlo, pero
-no concede un permiso general para reutilizarlo.
+[MIT](../LICENSE), titular Brandon Farid Leon Espinoza, 2026. Permite usar, modificar, distribuir y vender el código si se
+conserva el aviso. [NOTICE.md](../NOTICE.md) dice qué queda fuera.
 
-| Opción | Permite | Exige | Conviene si |
-|---|---|---|---|
-| **MIT** (recomendada) | Usar, modificar y vender, también en proyectos cerrados | Conservar el aviso | Buscas la reutilización más amplia y sencilla |
-| Apache 2.0 | Lo mismo, con concesión expresa de patentes | Conservar avisos e indicar cambios | Esperas aportes de empresas |
-| AGPL 3.0 | Usar y modificar | Publicar los cambios, también si solo se ofrece como servicio | Quieres que las mejoras sigan abiertas |
+### Revisión de código de terceros
 
-MIT coincide con lo que `pyproject.toml` ya declara y con las dependencias actuales. Para añadirla falta confirmar:
+Antes de publicarla se comprobó, el 31 de diciembre de 2026:
 
-1. **Titular:** se propone `Brandon Farid Leon Espinoza`, el nombre del perfil de GitHub.
-2. **Año:** se propone `2026`; el primer commit es del 29 de junio de 2026.
-3. **Alcance:** solo código y documentación propios. Los datos y materiales de terceros quedan fuera.
+| Comprobación | Resultado |
+|---|---|
+| [ScanCode](https://github.com/aboutcode-org/scancode-toolkit) 33.0.0 sobre los 154 archivos | Ningún aviso de copyright ni licencia ajena; solo la mención a MIT de `pyproject.toml` y las de este documento |
+| Avisos y referencias de copia en el historial de texto | Solo en `espn_page.html`, una página de ESPN que se borró y **no** cubre esta licencia |
+| Comparación por secuencias de 25 elementos con cinco paquetes afines (`scraperfc`, `lanusstats`, `soccerdata`, `sportsdataverse`, `espn-api`) y diez archivos públicos que usan las mismas fuentes | Coinciden unas 27 líneas sueltas: direcciones de ESPN, lectura de sus campos y expresiones comunes. No se encontró una función copiada |
+| Búsqueda de fragmentos distintivos en GitHub | No aparecieron copias en otros repositorios |
 
-Al aprobarla se añade el texto íntegro y se corrige en `pyproject.toml` el autor, hoy
-`BRUCEWAYNE0180`, para que coincida.
+Estas pruebas reducen el riesgo, pero no demuestran que no exista una coincidencia. Si reconoces código tuyo, abre un issue.
+
+### Uso de asistentes de IA
+
+El titular dirigió el proyecto y usó asistentes de programación. Según el historial, hasta esta fecha:
+
+| Asistente | Rastro en Git | Condiciones oficiales sobre lo generado |
+|---|---|---|
+| Kiro (AWS) | 54 commits de «Kiro Agent» | [Condiciones de AWS](https://aws.amazon.com/service-terms/), 50.1 y 50.2: Kiro es un servicio de IA y «The output that you generate using AI Services is Your Content» |
+| GitHub Copilot | 2 commits de «Copilot» | [Condiciones de GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), J.2: «GitHub does not claim ownership of your Input or Output» |
+| Viktor | Commits de las etapas 1 y 2, con autoría de la cuenta del titular; 13 llevan «Co-authored-by: Viktor» | [Condiciones de Viktor](https://viktor.com/legal/general-terms), 9.2: el cliente conserva los derechos sobre sus datos; la 6.2 incluye los resultados entre esos datos |
+
+GitHub advierte en la misma cláusula que el resultado puede parecerse a código de terceros; por eso se hizo la revisión
+anterior. La protección legal de lo generado con IA varía según el país: la licencia concede los derechos que el titular tenga.
