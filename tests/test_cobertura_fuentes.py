@@ -165,10 +165,10 @@ def test_sofascore_solo_404_termina_paginacion(monkeypatch, status):
     response.status_code = status
     response.raise_for_status.side_effect = requests.HTTPError(response=response)
     if status == 404:
-        assert sofa.get_events() == []
+        assert sofa.get_events(season_id=123) == []
     else:
         with pytest.raises(requests.HTTPError):
-            sofa.get_events()
+            sofa.get_events(season_id=123)
     # 404 es definitivo; 503 se reintenta un número acotado de veces.
     assert get.call_count == (1 if status == 404 else source_http.MAX_ATTEMPTS)
 
@@ -199,7 +199,7 @@ def test_sofascore_agrega_goles_asistencias_tarjetas_y_partidos_unicos(monkeypat
         ]},
         {"incidents": [{"incidentType": "goal", "isHome": True, "player": scorer}]},
     ]
-    result = sofa.get_player_stats()
+    result = sofa.get_player_stats(season_id=123)
     assert result[0] == {"player_id": 10, "player_name": "Goleador", "team_name": "Local",
                          "goals": 3, "assists": 0, "yellow_cards": 1, "red_cards": 0, "matches_played": 2}
     assert result[1]["assists"] == 1 and result[1]["matches_played"] == 1
