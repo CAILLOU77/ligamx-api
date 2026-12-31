@@ -17,6 +17,7 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 - La fuente `demo` de `/sync` carga sus datos sin conectar con ningún proveedor (#32).
 - **Cambio de contrato:** las fechas UTC de metadatos, resúmenes, noticias, goleadores, momios y partidos 365Scores incluyen `Z`, también bajo `/v1` (#35).
 - SofaScore exige configurar `SOFASCORE_SEASON_IDS` por torneo UTC; sin esa configuración omite las consultas de temporada y conserva los identificadores guardados (#34).
+- Modo sintético opcional (`LIGAMX_DATA_MODE=synthetic`): todas las rutas responden con datos propios, sin internet; viene apagado (#39).
 
 ## 31 de diciembre de 2026
 

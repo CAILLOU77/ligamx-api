@@ -82,6 +82,7 @@ To start over, delete `ligamx.db`.
 ## Use the API
 
 - [Usage guide](docs/CONSUMO.md) (in Spanish): tested cURL, Python and JavaScript examples, seasons, limits and errors.
+- [Synthetic mode](docs/MODO_SINTETICO.md) (in Spanish): the whole API with made-up data and no internet.
 - [Endpoint catalogue](docs/ENDPOINTS.md) (in Spanish): every route. They also exist under `/v1`, recommended for new clients.
 
 What confuses people most:

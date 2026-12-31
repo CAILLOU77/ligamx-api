@@ -3,7 +3,8 @@ from datetime import datetime
 from fastapi import APIRouter, Query, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from app.scrapers.scores365_scraper import Scores365Scraper, LIGAMX_TEAM_NAME_MAP
+from app.providers import Scores365Scraper
+from app.scrapers.scores365_scraper import LIGAMX_TEAM_NAME_MAP
 from app.cache import cached
 from app.database import get_db
 from app.dependencies import resolve_season_label

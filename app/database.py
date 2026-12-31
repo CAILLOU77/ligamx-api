@@ -2,7 +2,14 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-SQLALCHEMY_DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./ligamx.db")
+from app.providers.config import synthetic_mode, validate_configuration
+
+validate_configuration()
+SQLALCHEMY_DATABASE_URL = os.environ.get(
+    "DATABASE_URL", "sqlite:///./synthetic.db" if synthetic_mode() else "sqlite:///./ligamx.db"
+)
+if synthetic_mode() and not SQLALCHEMY_DATABASE_URL.startswith("sqlite:///"):
+    raise ValueError("Modo synthetic: DATABASE_URL debe ser SQLite local, nunca producción")
 
 # requirements.txt instala psycopg2-binary, no psycopg (versión 3).
 # Cambiamos solo el prefijo: credenciales, escapes y query quedan intactos.

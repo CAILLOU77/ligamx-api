@@ -46,6 +46,18 @@ TABLA = [
 
 
 def cargar() -> str:
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        from app.providers.storage import load_synthetic
+        with SessionLocal() as db:
+            result = load_synthetic(db)
+        return f"Escenario sintético propio: {result['teams']} clubes, 2 temporadas, {result['matches']} partidos."
+    # Fixture mínimo de CONSUMO.md: se mantiene por compatibilidad con sus
+    # ejemplos JSON probados. No es el modo sintético integral de la API.
+    return _cargar_minimo_documentacion()
+
+
+def _cargar_minimo_documentacion() -> str:
     if engine.dialect.name != "sqlite":
         raise SystemExit("Los datos de ejemplo solo se cargan en SQLite. Revisa DATABASE_URL.")
     with SessionLocal() as db:

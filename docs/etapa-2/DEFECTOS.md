@@ -1,9 +1,9 @@
 # Seis defectos técnicos — soluciones independientes
 
 Preparados con asistencia de IA (Viktor), con pruebas de regresión y evidencia
-Before/After en cada PR. **No fusionar código sin autorización:** el sync de
-GitHub Actions ejecuta `main` contra producción. No se cambió producción ni
-Render. Estado y checks actualizados: consultar cada PR, no esta tabla.
+Before/After en cada PR. El titular autorizó los seis y están en `main`. El sync
+de GitHub Actions ejecuta `main` contra producción; la API publicada los usa
+cuando el titular despliega en Render. Commits y pruebas: [registro](REGISTRO.md).
 
 | Defecto | Causa y evidencia | Solución | Riesgo | PR |
 | --- | --- | --- | --- | --- |

@@ -7,7 +7,7 @@ from typing import cast
 import unicodedata
 from app.database import get_db
 from app.dependencies import get_or_404, resolve_season_label, resolve_season_id, discipline_summary
-from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
+from app.providers import ESPNRequestsScraper
 from app.cache import cached
 from app import models, schemas
 

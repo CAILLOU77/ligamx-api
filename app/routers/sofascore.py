@@ -1,11 +1,26 @@
 from fastapi import APIRouter, Query
-from app.scrapers.sofascore_scraper import (
-    get_events,
-    get_player_stats,
-    get_match_details,
-    get_match_incidents,
-    get_lineups,
-)
+from app.providers import get_provider
+
+
+def get_events(*args, **kwargs):
+    return get_provider("sofascore").get_events(*args, **kwargs)
+
+
+def get_player_stats(*args, **kwargs):
+    return get_provider("sofascore").get_player_stats(*args, **kwargs)
+
+
+def get_match_details(*args, **kwargs):
+    return get_provider("sofascore").get_match_details(*args, **kwargs)
+
+
+def get_match_incidents(*args, **kwargs):
+    return get_provider("sofascore").get_match_incidents(*args, **kwargs)
+
+
+def get_lineups(*args, **kwargs):
+    return get_provider("sofascore").get_lineups(*args, **kwargs)
+
 
 router = APIRouter()
 

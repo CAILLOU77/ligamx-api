@@ -6,6 +6,33 @@ Los endpoints que requieren datos no presentes en el seed se prueban como smoke
 """
 
 
+import pytest
+import requests
+
+from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
+
+
+@pytest.fixture(autouse=True)
+def fuentes_smoke_simuladas(monkeypatch):
+    """Un smoke no debe depender de Internet ni de los timeouts de un proveedor.
+
+    Se conservan todas sus aserciones. Los contratos detallados y los errores
+    del proveedor se comprueban en test_api/test_scrapers; aquí el snapshot
+    vacío propio basta para recorrer los handlers. Una salida inesperada hace
+    fallar el teardown aunque el scraper capture la excepción.
+    """
+    attempts = []
+
+    def denied(*args, **kwargs):
+        attempts.append("HTTP externo")
+        raise requests.ConnectionError("Red prohibida en smoke")
+
+    monkeypatch.setattr(ESPNRequestsScraper, "_get_json", lambda *args, **kwargs: {})
+    monkeypatch.setattr(requests.sessions.Session, "request", denied)
+    yield
+    assert attempts == [], "El smoke intentó acceder a una fuente no simulada"
+
+
 # --- Meta / health ---
 def test_health(client):
     assert client.get("/health").status_code == 200

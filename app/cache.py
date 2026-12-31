@@ -17,6 +17,8 @@ from copy import deepcopy
 from datetime import date
 from typing import Callable, Any
 
+from app.providers.config import synthetic_mode
+
 logger = logging.getLogger(__name__)
 
 _store: dict[str, Any] = {}
@@ -29,7 +31,9 @@ _generation = 0
 # Crear el cliente no conecta. Sin reintentos internos, cada operación tiene un
 # timeout acotado y el siguiente request puede degradar sin volver a esperar.
 _redis = None
-REDIS_URL = os.getenv("REDIS_URL")
+
+# Redis es opcional en providers y nunca se construye en synthetic, ni por error.
+REDIS_URL = None if synthetic_mode() else os.getenv("REDIS_URL")
 if REDIS_URL:
     try:
         import redis as _redis_lib

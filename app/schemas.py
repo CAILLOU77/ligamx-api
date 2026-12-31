@@ -30,6 +30,9 @@ class StadiumResponse(StadiumBase):
     def maps_url(self) -> Optional[str]:
         """Link a Google Maps del estadio (por coordenadas si las hay, o por
         nombre+ciudad). Comodo para apps que muestren la sede."""
+        from app.providers.config import synthetic_mode
+        if synthetic_mode():
+            return None  # No enlazar un mapa real para una sede imaginaria.
         if self.latitude is not None and self.longitude is not None:
             return f"https://www.google.com/maps/search/?api=1&query={self.latitude},{self.longitude}"
         if not self.name:

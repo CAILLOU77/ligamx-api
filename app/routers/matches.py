@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.dependencies import find_season, get_or_404, resolve_season_id
 from app import models, schemas
-from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
-from app.scrapers.sofascore_scraper import get_match_details
+from app.providers import ESPNRequestsScraper
+from app.providers import get_match_details
 from app.cache import cached
 
 router = APIRouter()

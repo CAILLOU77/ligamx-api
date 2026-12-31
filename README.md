@@ -82,6 +82,7 @@ Para volver a empezar, borra `ligamx.db`.
 ## Usar la API
 
 - [Guía de consumo](docs/CONSUMO.md): ejemplos probados con cURL, Python y JavaScript, temporadas, límites y errores.
+- [Modo sintético](docs/MODO_SINTETICO.md): toda la API con datos inventados y sin internet.
 - [Catálogo de endpoints](docs/ENDPOINTS.md): todas las rutas. También existen bajo `/v1`, recomendado para clientes nuevos.
 
 Lo que más confunde:
