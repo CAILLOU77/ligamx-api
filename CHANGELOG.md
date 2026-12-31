@@ -11,6 +11,7 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 - Ejemplos con cURL, Python y JavaScript, y datos ficticios que se cargan sin internet.
 - Guías de inicio en español e inglés, catálogo completo de rutas y guía de operación.
 - Guía para contribuir, política de seguridad, código de conducta y plantillas.
+- El contacto de OpenAPI apunta al repositorio mantenido, sin publicar correo (#31).
 
 ## 31 de diciembre de 2026
 
