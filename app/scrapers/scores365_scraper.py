@@ -1,4 +1,4 @@
-"""Scraper de 365Scores para Liga MX (Apertura 2026).
+"""Scraper de 365Scores para la temporada vigente de Liga MX.
 
 365Scores expone una API JSON accesible desde servidores (sin el bloqueo de
 Cloudflare que tiene SofaScore) y entrega datos muy frescos y en espanol:
@@ -192,7 +192,7 @@ class Scores365Scraper(BaseScraper):
                     raise InvalidSourceData("Partido sin id")
                 if gid in matches:
                     continue
-                # Filtra a la temporada vigente (Apertura 2026)
+                # Filtra a la temporada vigente
                 if current_season is not None and g.get("seasonNum") != current_season:
                     continue
                 home = g.get("homeCompetitor", {})
