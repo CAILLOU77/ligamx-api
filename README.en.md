@@ -130,7 +130,7 @@ Querying a provider does not give you the right to republish its data. Before yo
 - ESPN does not publish the matchday: `week_number` is approximate when a week has two rounds.
 - The top scorers table includes Liguilla (playoff) goals.
 - An empty list is normal in a new database or at the start of a tournament.
-- The `demo` source of `/sync` tries to reach providers. To work offline, use `examples/cargar_datos.py`.
+- The `demo` source of `/sync` uses no internet but only has four teams. For a more useful fictional load, use `examples/cargar_datos.py`.
 
 ## Tests
 
