@@ -64,7 +64,7 @@ app = FastAPI(
     title="Liga MX API",
     version="1.0",
     description=(
-        "API de la Liga MX (Apertura 2026). Datos de múltiples fuentes públicas: "
+        "API de la Liga MX. Consulta `/season` para conocer el torneo vigente y los datos cargados. Datos de múltiples fuentes públicas: "
         "equipos, jugadores, partidos, tabla, goleadores, estadísticas avanzadas "
         "(xG por tiro/jugador/equipo), árbitros, alineaciones, heatmaps, calendario, "
         "Liguilla, noticias, marcadores en vivo (SSE), comparador y predictor.\n\n"
@@ -74,7 +74,7 @@ app = FastAPI(
         {"name": "365scores", "description": "Datos en vivo y avanzados (xG, alineaciones, heatmaps, porteros, noticias)."},
         {"name": "meta", "description": "Versión, métricas y salud de la API."},
     ],
-    contact={"name": "Liga MX API", "url": "https://github.com/BRUCEWAYNE0180/ligamx-api-"},
+    contact={"name": "Liga MX API", "url": "https://github.com/CAILLOU77/ligamx-api"},
     generate_unique_id_function=_unique_route_id,
 )
 
