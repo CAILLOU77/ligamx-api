@@ -1,0 +1,79 @@
+name: Instalacion limpia
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  instalacion:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: ligamx
+          POSTGRES_PASSWORD: ligamx-local
+          POSTGRES_DB: ligamx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ligamx -d ligamx"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ligamx:ligamx-local@localhost:5432/ligamx
+      REDIS_URL: redis://localhost:6379/0
+      RUN_SCHEDULER: "false"
+      INSTALL_DATABASE_URL: postgresql://ligamx:ligamx-local@localhost:5432/ligamx
+      INSTALL_REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar desde cero como en README
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          cp .env.example .env
+      - name: Migrar dos veces la base vacia
+        run: |
+          .venv/bin/python scripts/migrate.py
+          .venv/bin/python scripts/migrate.py
+          .venv/bin/alembic check
+      - name: Instalacion, conservacion de datos y smoke HTTP sin fuentes externas
+        run: .venv/bin/python -m pytest tests/test_installation.py
+      - name: Construir imagen desde archivos versionados
+        run: git archive HEAD | docker build -t ligamx-api -
+      - name: Comprobar CMD, healthcheck y reinicio del contenedor
+        run: |
+          docker run -d --name ligamx-api -p 127.0.0.1:8000:8000 \
+            -e DATABASE_URL=sqlite:////app/data/ligamx.db \
+            -e RUN_SCHEDULER=false -e REDIS_URL= -e SYNC_API_KEY=solo-local ligamx-api
+          for intento in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' ligamx-api)" = healthy ]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' ligamx-api)" = healthy
+          curl --fail http://127.0.0.1:8000/health/ready
+          curl --fail http://127.0.0.1:8000/teams
+          docker restart ligamx-api
+          for intento in $(seq 1 30); do
+            if curl --fail http://127.0.0.1:8000/health; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:8000/health/ready
+      - name: Logs de contenedor
+        if: always()
+        run: docker logs ligamx-api || true
