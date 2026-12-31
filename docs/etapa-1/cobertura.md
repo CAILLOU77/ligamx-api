@@ -11,7 +11,8 @@ de la medición aislada que sigue más abajo, conservada como historial.
 | Cobertura combinada, líneas + ramas | 67.69% | 81.94% |
 | Mínimo global exigido en CI | ninguno | 80% |
 
-Las 23 omitidas aquí se ejecutan en `postgres.yml` e `instalacion.yml`.
+CI instala `redis-server`: sin él se omiten las pruebas de caché contra Redis real
+y `app/cache.py` baja a 87.80%. Las 23 omitidas aquí se ejecutan en `postgres.yml` e `instalacion.yml`.
 
 | Módulo crítico | Cobertura | Mínimo en CI |
 |---|---:|---:|
