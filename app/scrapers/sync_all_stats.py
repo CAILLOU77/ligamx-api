@@ -1,3 +1,4 @@
+import re
 import time
 import logging
 from app.scrapers.source_http import InvalidSourceData
@@ -6,6 +7,30 @@ from typing import Any
 from app import models
 
 logger = logging.getLogger(__name__)
+
+
+def drop_superseded_goals(events, total):
+    """Quita goles que ESPN publicó dos veces al corregir la crónica.
+
+    Solo actúa si hay más goles que en el marcador oficial. Dos goles con el
+    mismo marcador parcial ("Goal! Toluca 1, Atlas 0.") son el mismo gol: queda
+    la versión más reciente. Si aun así no cuadra, devuelve la lista original."""
+    goals = [e for e in events if e.get("scoringPlay")]
+    if total is None or len(goals) <= total:
+        return events
+    latest: dict[Any, Any] = {}
+    for goal in goals:
+        partial = re.match(r"(?:Own )?Goal[^!]*!?\s*(.+?\d+, .+? \d+)\.", goal.get("text") or "")
+        if partial is None or not goal.get("wallclock"):
+            return events
+        kept = latest.get(partial.group(1))
+        if kept is None or goal["wallclock"] > kept["wallclock"]:
+            latest[partial.group(1)] = goal
+    if len(latest) != total:
+        return events
+    keep = {id(goal) for goal in latest.values()}
+    return [e for e in events if not e.get("scoringPlay") or id(e) in keep]
+
 
 def sync_all_stats(db, matches, scraper, tmap, season=None):
     from app.season import current_season_year
@@ -37,8 +62,10 @@ def sync_all_stats(db, matches, scraper, tmap, season=None):
             if not any(stat.get("name") in {"totalShots", "possessionPct", "shotsOnTarget"} and
                        num(stat.get("displayValue")) is not None for stat in team["statistics"]):
                 raise InvalidSourceData("Estadísticas sin valores utilizables")
+        total = (match.get("home_score") or 0) + (match.get("away_score") or 0)
+        data["keyEvents"] = drop_superseded_goals(data["keyEvents"], total)
         goals = [e for e in data["keyEvents"] if e.get("scoringPlay")]
-        if (len(goals) != (match.get("home_score") or 0) + (match.get("away_score") or 0) or
+        if (len(goals) != total or
                 any(not e.get("participants") or not e["participants"][0].get("athlete", {}).get("displayName") for e in goals)):
             raise InvalidSourceData("Eventos de gol incompletos")
         for event in data["keyEvents"]:

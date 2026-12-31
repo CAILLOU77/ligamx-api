@@ -3,6 +3,7 @@ import requests  # noqa: F401
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from app.scrapers.base import BaseScraper
+from app.scrapers.sync_all_stats import drop_superseded_goals
 from app.scrapers.source_http import fetch, InvalidSourceData
 
 
@@ -196,13 +197,10 @@ class ESPNRequestsScraper(BaseScraper):
 
         tournament = tournament or current_tournament()[0]
         months = [1, 2, 3, 4, 5, 6] if tournament == "Clausura" else [7, 8, 9, 10, 11, 12]
-        ranges = []
         for mm in months:
-            start = f"{year}{mm:02d}01"
-            end = f"{year}1231" if mm == 12 else f"{year}{mm + 1:02d}01"
-            ranges.append((start, end))
-        for start, end in ranges:
-            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?region=mx&lang=es&dates={start}-{end}"
+            # ESPN responde 400 a los rangos AAAAMMDD-AAAAMMDD; el mes AAAAMM
+            # sí se acepta y trae todos sus partidos.
+            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?region=mx&lang=es&dates={year}{mm:02d}&limit=500"
             data = self._get_json(url)
             if not isinstance(data.get("events"), list):
                 raise InvalidSourceData("Ventana sin lista de partidos")
@@ -237,6 +235,8 @@ class ESPNRequestsScraper(BaseScraper):
                     "match_date": md,
                     "status": status,
                     "week": ev.get("week", {}).get("number"),
+                    # Fase oficial: "torneo-apertura", "apertura---finals", etc.
+                    "phase": (ev.get("season") or {}).get("slug"),
                 }
             time.sleep(0.15)
         return list(matches.values())
@@ -403,7 +403,12 @@ class ESPNRequestsScraper(BaseScraper):
                 raise
             return []
         events = []
-        for k in data.get("keyEvents", []):
+        try:
+            sides = data["header"]["competitions"][0]["competitors"]
+            total = sum(int(side["score"]) for side in sides)
+        except (KeyError, IndexError, TypeError, ValueError):
+            total = None
+        for k in drop_superseded_goals(data.get("keyEvents", []), total):
             type_text = (k.get("type", {}) or {}).get("text", "")
             participants = k.get("participants") or []
             player = participants[0].get("athlete", {}).get("displayName") if participants else None
