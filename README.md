@@ -173,8 +173,11 @@ python -m pytest -q tests/test_season.py -k offset
 - [Política de seguridad](SECURITY.md): no publiques una vulnerabilidad en un issue
 - [Historial de cambios](CHANGELOG.md) y [estado del proyecto](docs/ESTADO.md)
 
-**Licencia:** pendiente de confirmar por el titular. Mientras no exista un archivo `LICENSE`, no hay un permiso general para
-reutilizar el código. Consulta las [opciones y los materiales de terceros](docs/FUENTES.md).
+**Licencia:** [MIT](LICENSE), solo para el código y la documentación propios. Los datos deportivos, imágenes, escudos, marcas y
+materiales de terceros [quedan fuera](NOTICE.md); consulta sus [condiciones](docs/FUENTES.md).
+
+**Asistentes de IA:** parte del código y la documentación se hizo con Kiro, GitHub Copilot y Viktor.
+[Alcance y revisión](docs/FUENTES.md#uso-de-asistentes-de-ia).
 
 Creado por [Brandon Farid Leon Espinoza](https://github.com/CAILLOU77) · [Portafolio](https://caillou77.github.io/CAILLOU77/#proyectos) ·
 [Bot que consume esta API](https://github.com/CAILLOU77/survivor-ligamx-bot)
