@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from app import models
+from app import models, cache
 from app.services import sync_service
 
 
@@ -19,6 +19,12 @@ def test_demo_cero_intentos_externos(db, monkeypatch):
         attempts.append("socket")
         raise OSError("Red deshabilitada en la prueba")
 
+    class RemoteRedis:
+        def scan_iter(self, *args, **kwargs):
+            attempts.append("redis")
+            return []
+
+    monkeypatch.setattr(cache, "_redis", RemoteRedis())
     monkeypatch.setattr(requests.sessions.Session, "request", deny_request)
     monkeypatch.setattr(socket.socket, "connect", deny_socket)
     monkeypatch.setattr(socket, "getaddrinfo", deny_socket)
