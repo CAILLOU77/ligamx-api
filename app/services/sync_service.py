@@ -5,6 +5,7 @@ import re
 import time
 from typing import List, Dict, Any
 from app.scrapers.factory import get_scraper
+from app.scrapers.source_http import InvalidSourceData
 from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
 from app.scrapers.news_scraper import fetch_news
 from app.scrapers.sync_all_stats import sync_all_stats
@@ -224,8 +225,11 @@ def _sync_sofascore_event_ids(db):
 
         db.commit()
         logger.info(f"SofaScore event IDs updated: {updated}")
+        return bool(sofascore_events)
     except Exception as e:
-        logger.warning(f"SofaScore event ID sync failed: {e}")
+        db.rollback()
+        logger.warning("fuente=sofascore:events resultado=stale error=%s", type(e).__name__)
+        return False
 
 
 _S_MIN, _S_GOALS, _S_ASSIST, _S_XG, _S_XA = 30, 27, 26, 76, 78
@@ -281,10 +285,8 @@ def _sync_365_match_details(db, season, season_id=None):
         scraper = Scores365Scraper()
         games = [g for g in scraper.get_matches() if g.get("status") == "finished"]
         if not games:
-            return
-        # Reemplazo idempotente de las stats por jugador de esta temporada.
-        db.query(models.PlayerMatchStat).filter(models.PlayerMatchStat.season == season).delete()
-        db.commit()
+            return False
+        complete = True
 
         q = db.query(models.Match).filter(models.Match.status == "finished")
         if season_id is not None:
@@ -299,11 +301,13 @@ def _sync_365_match_details(db, season, season_id=None):
             md = dm.match_date.date() if dm.match_date else None
             g = _find_365_game(games, home, away, md)
             if not g:
+                complete = False
                 continue
             try:
                 game = scraper.get_game(g["event_id"])
             except Exception as e:
-                logger.warning(f"365 detalle del juego {g.get('event_id')} fallo: {e}")
+                logger.warning("fuente=365scores:detail resultado=stale error=%s", type(e).__name__)
+                complete = False
                 continue
 
             # Arbitro
@@ -320,15 +324,28 @@ def _sync_365_match_details(db, season, season_id=None):
             # Stats por jugador (todos los jugadores con minutos, no solo goleadores)
             try:
                 pdata = scraper.get_match_player_stats(g["event_id"], game=game)
+                teams = pdata.get("teams", [])
+                # Los suplentes sin participación no tienen métricas. No son un
+                # fallo; los titulares o jugadores con stats sí deben tener minutos.
+                for team in teams:
+                    team["players"] = [p for p in team.get("players", [])
+                                       if p.get("starter") or p.get("stats_by_type")]
+                if ({t.get("home_away") for t in teams} != {"home", "away"} or len(teams) != 2 or
+                        any(not t.get("players") for t in teams) or any(
+                            not p.get("player_id") or not p.get("name") or _stat_int((p.get("stats_by_type") or {}).get(_S_MIN)) is None
+                            for t in teams for p in t.get("players", []))):
+                    raise InvalidSourceData("Stats por jugador incompletas")
             except Exception:
-                pdata = {"teams": []}
-            for team in pdata.get("teams", []):
+                complete = False
+                continue
+            staged = []
+            for team in teams:
                 # team_id de NUESTRA BD segun local/visitante (los ids de 365 no coinciden)
                 db_team_id = dm.home_team_id if team.get("home_away") == "home" else dm.away_team_id
                 for p in team.get("players", []):
                     bt = p.get("stats_by_type") or {}
                     pc, pa = _stat_fraction(bt.get(_S_PASSC))
-                    db.add(
+                    staged.append(
                         models.PlayerMatchStat(
                             match_id=dm.id,
                             player_id=p.get("player_id"),
@@ -338,8 +355,8 @@ def _sync_365_match_details(db, season, season_id=None):
                             season=season,
                             starter=1 if p.get("starter") else 0,
                             minutes=_stat_int(bt.get(_S_MIN)),
-                            goals=_stat_int(bt.get(_S_GOALS)) or 0,
-                            assists=_stat_int(bt.get(_S_ASSIST)) or 0,
+                            goals=_stat_int(bt.get(_S_GOALS)),
+                            assists=_stat_int(bt.get(_S_ASSIST)),
                             shots=_stat_int(bt.get(_S_SHOTS)),
                             xg=_stat_float(bt.get(_S_XG)),
                             xa=_stat_float(bt.get(_S_XA)),
@@ -353,12 +370,35 @@ def _sync_365_match_details(db, season, season_id=None):
                         )
                     )
                     rows += 1
+            previous = {(row.player_id, row.team_id): {c.name: getattr(row, c.name) for c in models.PlayerMatchStat.__table__.columns}
+                        for row in db.query(models.PlayerMatchStat).filter(
+                            models.PlayerMatchStat.match_id == dm.id, models.PlayerMatchStat.season == season).all()}
+            incoming = {(row.player_id, row.team_id) for row in staged}
+            if not {key for key in previous if key[0] is not None}.issubset(incoming):
+                complete = False
+                continue
+            for row in staged:
+                old = previous.get((row.player_id, row.team_id))
+                if old:
+                    for column in models.PlayerMatchStat.__table__.columns:
+                        if column.name != "id" and getattr(row, column.name) is None:
+                            setattr(row, column.name, old[column.name])
+            # Reemplazo atómico por partido; el fallo de otro no lo vacía.
+            with db.begin_nested():
+                db.query(models.PlayerMatchStat).filter(
+                    models.PlayerMatchStat.match_id == dm.id, models.PlayerMatchStat.season == season
+                ).delete(synchronize_session=False)
+                db.add_all(staged)
+                db.flush()
+            db.commit()
             time.sleep(0.1)
         db.commit()
         logger.info(f"365 detalle: {refs} arbitros, {rows} filas de stats por jugador")
+        return complete
     except Exception as e:
         db.rollback()
-        logger.warning(f"Sync de detalle 365 fallo (no critico): {e}")
+        logger.warning("fuente=365scores:detail resultado=stale error=%s", type(e).__name__)
+        return False
 
 
 def _enrich_team_assets(db):
@@ -368,7 +408,7 @@ def _enrich_team_assets(db):
     try:
         assets = extras_scraper.get_team_assets()
         if not assets:
-            return
+            return False
         by_espn = {a["espn_team_id"]: a for a in assets if a.get("espn_team_id")}
         updated_teams = 0
         updated_stadiums = 0
@@ -388,9 +428,11 @@ def _enrich_team_assets(db):
                 updated_stadiums += 1
         db.commit()
         logger.info(f"TheSportsDB enrich: {updated_teams} equipos, {updated_stadiums} estadios")
+        return True
     except Exception as e:
         db.rollback()
-        logger.warning(f"Enriquecimiento TheSportsDB fallo (no critico): {e}")
+        logger.warning("fuente=extras:assets resultado=stale error=%s", type(e).__name__)
+        return False
 
 
 def _parse_minute(value):
@@ -402,69 +444,62 @@ def _parse_minute(value):
 
 
 def _sync_events_and_lineups(db, scraper, match_map: Dict[str, Dict], tmap: Dict):
-    """Persiste, por cada partido jugado, sus EVENTOS (goles, tarjetas amarillas
-    y rojas, cambios) y sus ALINEACIONES (titulares y suplentes con posicion y
-    dorsal). Las tablas match_events/match_lineups ya fueron vaciadas en WRITE.
+    """Snapshots completos por partido y tipo; vacío significa no disponible.
 
-    match_map: { event_id(str): {match_id, home, away} }.
-    Cada bloque se reemplaza solo despues de que la fuente responde, por lo que
-    un fallo puntual conserva el ultimo detalle valido del partido.
+    Cada sustitución usa SAVEPOINT: un fallo de parseo o de SQL conserva el
+    detalle anterior sin impedir recuperar los otros partidos.
     """
-    if not match_map:
-        logger.info("Sin partidos jugados para detallar (eventos/alineaciones)")
-        return
-    n_events = n_lineups = 0
+    complete = True
     for eid, info in match_map.items():
         mid, home = info["match_id"], info.get("home")
-        # Eventos: primero se obtiene el snapshot nuevo; solo entonces sustituye
-        # al anterior para no perder datos ante un fallo de red.
-        try:
-            events = (scraper.get_match_events(eid, strict=True) if isinstance(scraper, ESPNRequestsScraper) else scraper.get_match_events(eid)) or []
-            db.query(models.MatchEvent).filter(models.MatchEvent.match_id == mid).delete(synchronize_session=False)
-            for ev in events:
-                tname = ev.get("team_name")
-                db.add(
-                    models.MatchEvent(
-                        match_id=mid,
-                        event_type=ev.get("category") or "other",
-                        event_time=_parse_minute(ev.get("minute")),
-                        player_name=ev.get("player"),
-                        team_id=tmap.get(tname),
-                        team_name=tname,
-                        description=ev.get("type"),
-                        is_home=(1 if tname and tname == home else 0) if tname else None,
-                    )
-                )
-                n_events += 1
-        except Exception as e:
-            logger.warning(f"Eventos del partido {eid} fallaron: {e}")
-        # Alineaciones
-        try:
-            lineups = (scraper.get_match_lineups(eid, strict=True) if isinstance(scraper, ESPNRequestsScraper) else scraper.get_match_lineups(eid)) or {}
-            db.query(models.MatchLineup).filter(models.MatchLineup.match_id == mid).delete(synchronize_session=False)
-            for team in lineups.get("teams", []):
-                tname = team.get("team_name")
-                tid = tmap.get(tname)
-                for group, is_sub in (("starters", 0), ("substitutes", 1)):
-                    for pl in team.get(group, []) or []:
-                        db.add(
-                            models.MatchLineup(
-                                match_id=mid,
-                                player_id=pl.get("player_id"),
-                                player_name=pl.get("name"),
-                                team_id=tid,
-                                team_name=tname,
-                                position=pl.get("position"),
-                                is_substitute=is_sub,
-                                jersey_number=pl.get("jersey"),
-                            )
-                        )
-                        n_lineups += 1
-        except Exception as e:
-            logger.warning(f"Alineaciones del partido {eid} fallaron: {e}")
+        for kind in ("events", "lineups"):
+            started = time.monotonic()
+            try:
+                rows = []
+                if kind == "events":
+                    events = scraper.get_match_events(eid, strict=True) if isinstance(scraper, ESPNRequestsScraper) else scraper.get_match_events(eid)
+                    if not isinstance(events, list) or not events:
+                        raise InvalidSourceData("Eventos vacíos")
+                    for ev in events:
+                        tname = ev.get("team_name")
+                        if not ev.get("category") or not ev.get("type") or (tname and tname not in tmap):
+                            raise InvalidSourceData("Evento incompleto")
+                        rows.append(models.MatchEvent(
+                            match_id=mid, event_type=ev["category"],
+                            event_time=_parse_minute(ev.get("minute")), player_name=ev.get("player"),
+                            team_id=tmap.get(tname), team_name=tname, description=ev["type"],
+                            is_home=(1 if tname == home else 0) if tname else None))
+                    model = models.MatchEvent
+                else:
+                    lineups = scraper.get_match_lineups(eid, strict=True) if isinstance(scraper, ESPNRequestsScraper) else scraper.get_match_lineups(eid)
+                    teams = lineups.get("teams", [])
+                    if len(teams) != 2 or len({t.get("team_name") for t in teams}) != 2:
+                        raise InvalidSourceData("Alineaciones incompletas")
+                    for team in teams:
+                        tname = team.get("team_name")
+                        if tname not in tmap or not team.get("starters"):
+                            raise InvalidSourceData("Alineación sin titulares")
+                        for group, is_sub in (("starters", 0), ("substitutes", 1)):
+                            for pl in team.get(group, []) or []:
+                                if not pl.get("name") or not pl.get("player_id"):
+                                    raise InvalidSourceData("Jugador sin identidad")
+                                rows.append(models.MatchLineup(
+                                    match_id=mid, player_id=pl["player_id"], player_name=pl["name"],
+                                    team_id=tmap[tname], team_name=tname, position=pl.get("position"),
+                                    is_substitute=is_sub, jersey_number=pl.get("jersey")))
+                    model = models.MatchLineup
+                with db.begin_nested():
+                    db.query(model).filter(model.match_id == mid).delete(synchronize_session=False)
+                    db.add_all(rows)
+                    db.flush()
+                db.commit()
+                logger.info("fuente=espn:%s resultado=current duracion=%.3f", kind, time.monotonic() - started)
+            except Exception as exc:
+                complete = False
+                logger.warning("fuente=espn:%s resultado=stale error=%s duracion=%.3f",
+                               kind, type(exc).__name__, time.monotonic() - started)
         time.sleep(0.1)
-    db.commit()
-    logger.info(f"Persistidos {n_events} eventos y {n_lineups} jugadores en alineaciones")
+    return complete
 
 
 def _upsert_stadiums(db, stadiums):
@@ -539,6 +574,15 @@ def _upsert_players(db, players, tmap):
             pl.team_id = tid
 
 
+def _valid_standings(standings, teams):
+    """Nunca interpretar ausencia/parcialidad como una tabla a cero."""
+    expected = {t.get("name") for t in teams}
+    names = [row.get("team_name") for row in standings]
+    fields = ("position", "played", "won", "drawn", "lost", "goals_for", "goals_against", "points")
+    return bool(expected) and set(names) == expected and len(names) == len(expected) and all(
+        all(isinstance(row.get(field), (int, float)) for field in fields) for row in standings)
+
+
 def _write_season_data(
     db,
     *,
@@ -555,7 +599,8 @@ def _write_season_data(
       - estadios/equipos/jugadores -> upsert (se actualizan, no se borran),
       - partidos -> upsert por event_id estable de ESPN; una ausencia en un
         snapshot nunca se interpreta como borrado,
-      - tabla/stats de ESTA temporada -> se recalculan por completo.
+      - tabla de ESTA temporada -> sustituir solo con snapshot completo,
+      - stats -> conservadas hasta validar todos los resúmenes en ENRICH.
     Esto permite acumular varias temporadas (historico) y conservar Match.id.
     Devuelve (season, tmap, team_stadium, match_objs, season_label)."""
     season_label = f"{tournament} {year}"
@@ -571,7 +616,7 @@ def _write_season_data(
         db.add(sn)
         db.flush()
 
-    # La tabla y los agregados de temporada se recalculan completos, pero los
+    # La tabla se sustituye solo si es válida y completa; los agregados se validan en ENRICH. Los
     # partidos se actualizan in-place por el id estable de ESPN. Asi Match.id y
     # todas sus referencias sobreviven a cada sincronizacion.
     existing_for_season = db.query(models.Match).filter(models.Match.season_id == sn.id).all()
@@ -582,9 +627,13 @@ def _write_season_data(
         existing_by_eid = {match.espn_event_id: match for match in db.query(models.Match).filter(models.Match.espn_event_id.in_(incoming_eids)).all()}
     existing_by_fixture = {(match.home_team_id, match.away_team_id, match.match_date): match for match in existing_for_season}
 
-    db.query(models.Standing).filter(models.Standing.season_id == sn.id).delete(synchronize_session=False)
-    for model in (models.MatchStat, models.PlayerStat, models.TopScorer):
-        db.query(model).filter(model.season == season_label).delete(synchronize_session=False)
+    # Los agregados NO se borran aquí: su snapshot se valida en ENRICH.
+    # Una tabla vacía/parcial conserva el último snapshot válido.
+    previous_teams = {row.team_id for row in db.query(models.Standing).filter(models.Standing.season_id == sn.id).all()}
+    if _valid_standings(standings, teams) and previous_teams.issubset({tmap.get(row.get("team_name")) for row in standings}):
+        db.query(models.Standing).filter(models.Standing.season_id == sn.id).delete(synchronize_session=False)
+    else:
+        standings = []
 
     match_objs = []  # (Match, raw_dict) para enlazar eventos/alineaciones luego
     seen_keys = set()
@@ -666,9 +715,24 @@ def run_sync(db, source: str = "espn"):
     """
     logger.info(f"Iniciando sincronizacion desde {source}")
     scraper = get_scraper(source)
+    stale_sources = []
+
+    def observe(name, operation):
+        started = time.monotonic()
+        try:
+            ok = operation()
+            if ok is False:
+                raise InvalidSourceData("Snapshot no disponible")
+            logger.info("fuente=%s resultado=current duracion=%.3f", name, time.monotonic() - started)
+        except Exception as exc:
+            db.rollback()
+            stale_sources.append(name)
+            logger.warning("fuente=%s resultado=stale error=%s duracion=%.3f",
+                           name, type(exc).__name__, time.monotonic() - started)
 
     # -------- FASE 1: FETCH (sin tocar la BD) --------
     # Si algo critico falla aqui, abortamos antes de borrar nada.
+    fetch_started = time.monotonic()
     try:
         raw_stadiums = scraper.get_stadiums()
         raw_teams = scraper.get_teams()
@@ -676,7 +740,8 @@ def run_sync(db, source: str = "espn"):
         raw_matches = scraper.get_matches()
         raw_standings = scraper.get_standings()
     except Exception as e:
-        logger.error(f"Sync abortado: fallo al obtener datos de {source}: {e}. Los datos previos se conservan intactos.")
+        logger.error("fuente=%s resultado=stale error=%s duracion=%.3f; se conservan datos previos",
+                     source, type(e).__name__, time.monotonic() - fetch_started)
         raise
 
     if not raw_teams or not raw_matches:
@@ -695,6 +760,45 @@ def run_sync(db, source: str = "espn"):
 
     # Red de seguridad: aborta (sin tocar la BD) si no es el torneo/ano esperado.
     _validate_season(tournament, current_year)
+    # get_matches de ESPN aborta si falta una ventana: solo llegamos con las
+    # seis ventanas completas. No asumimos un identificador oficial no verificado.
+    counts = {t["name"]: 0 for t in raw_teams}
+    for match in raw_matches:
+        if match.get("status") == "finished":
+            for side in ("home_team", "away_team"):
+                name = match.get(side)
+                counts[name] = counts.get(name, 0) + 1
+    no_finished = not any(counts.values())
+    if source == "espn" and any(r.get("played", 0) > counts.get(r.get("team_name"), 0) for r in raw_standings):
+        if max(counts.values(), default=0) <= len(raw_teams) - 1:
+            raw_standings = compute_standings_from_matches(raw_matches)
+            # Los equipos que aún no debutan tienen ceros calculados, no resultados inventados.
+            if raw_standings:
+                present = {r["team_name"] for r in raw_standings}
+                for team in raw_teams:
+                    if team["name"] not in present:
+                        raw_standings.append(dict(team_name=team["name"], position=len(raw_standings) + 1,
+                                                 played=0, won=0, drawn=0, lost=0, goals_for=0,
+                                                 goals_against=0, goal_difference=0, points=0))
+            logger.warning("fuente=espn:standings resultado=current accion=reconstruida_desde_partidos")
+        else:
+            raw_standings = []
+    if not _valid_standings(raw_standings, raw_teams) and not (source == "espn" and no_finished and not raw_standings):
+        stale_sources.append(f"{source}:standings")
+        logger.warning("fuente=%s:standings resultado=stale error=InvalidSourceData", source)
+
+    old_season = db.query(models.Season).filter(models.Season.name == f"{tournament} {current_year}").first()
+    if old_season is not None:
+        old_finished = {str(m.espn_event_id) for m in db.query(models.Match).filter(
+            models.Match.season_id == old_season.id, models.Match.status == "finished").all() if m.espn_event_id}
+        incoming_finished = {str(m["event_id"]) for m in raw_matches if m.get("status") == "finished" and m.get("event_id")}
+        if source == "espn" and not old_finished.issubset(incoming_finished):
+            raw_standings = []
+            stale_sources.append(f"{source}:standings")
+        previous_teams = {r.team_id for r in db.query(models.Standing).filter(models.Standing.season_id == old_season.id).all()}
+        incoming_ids = {t["id"] for t in raw_teams if t.get("name") in {r.get("team_name") for r in raw_standings}}
+        if not previous_teams.issubset(incoming_ids):
+            stale_sources.append(f"{source}:standings")
 
     # -------- FASE 2: WRITE (una sola transaccion, NO destructiva entre temporadas) --------
     try:
@@ -712,25 +816,16 @@ def run_sync(db, source: str = "espn"):
         db.commit()
     except Exception as e:
         db.rollback()
-        logger.error(f"Sync fallo durante la escritura, rollback aplicado. Los datos previos se conservan: {e}")
+        logger.error(f"Sync fallo durante la escritura, rollback aplicado. Los datos previos se conservan: {type(e).__name__}")
         raise
 
     # -------- FASE 3: ENRICH (aislado, no critico) --------
     # Escudos, fundacion y capacidad via TheSportsDB (cruce por idESPN)
-    _enrich_team_assets(db)
+    observe("extras:assets", lambda: _enrich_team_assets(db))
 
-    # Stats avanzados (clave de temporada = etiqueta completa, p. ej. "Apertura 2026")
-    try:
-        sync_all_stats(db, raw_matches, scraper, tmap, season_label)
-    except Exception as e:
-        db.rollback()
-        logger.warning(f"sync_all_stats fallo (no critico): {e}")
-
-    # SofaScore event IDs (puede fallar por bloqueo de Cloudflare/403)
-    _sync_sofascore_event_ids(db)
-
-    # Detalle 365Scores: arbitros + stats completas por jugador (un request/partido)
-    _sync_365_match_details(db, season_label, sn.id)
+    observe("espn:aggregates", lambda: sync_all_stats(db, raw_matches, scraper, tmap, season_label))
+    observe("sofascore:events", lambda: _sync_sofascore_event_ids(db))
+    observe("365scores:detail", lambda: _sync_365_match_details(db, season_label, sn.id))
 
     # Cruce de identidad ESPN<->365Scores: rellena players.external_365_id para
     # poder emparejar stats por id exacto (no por nombre). Best-effort.
@@ -741,7 +836,8 @@ def run_sync(db, source: str = "espn"):
         logger.info(f"Identidad de jugadores: {res['mapped']}/{res['sources_365']} mapeados")
     except Exception as e:
         db.rollback()
-        logger.warning(f"Cruce de identidad de jugadores fallo (no critico): {e}")
+        stale_sources.append("365scores:identity")
+        logger.warning("fuente=365scores:identity resultado=stale error=%s", type(e).__name__)
 
     # Detalle por partido: eventos (goles/tarjetas/cambios) y alineaciones.
     # Se enlaza por el id externo del partido (solo partidos jugados).
@@ -754,14 +850,19 @@ def run_sync(db, source: str = "espn"):
                     "home": raw.get("home_team"),
                     "away": raw.get("away_team"),
                 }
-        _sync_events_and_lineups(db, scraper, match_map, tmap)
+        observe("espn:events-lineups", lambda: _sync_events_and_lineups(db, scraper, match_map, tmap))
     except Exception as e:
         db.rollback()
-        logger.warning(f"Sync de eventos/alineaciones fallo (no critico): {e}")
+        stale_sources.append("espn:events-lineups")
+        logger.warning("fuente=espn:events-lineups resultado=stale error=%s", type(e).__name__)
 
     # News sync (aislado para no invalidar el resto): combina RSS + 365Scores.
     try:
+        news_started = time.monotonic()
         news_items = fetch_news(limit=50)
+        stale_sources.extend(getattr(news_items, "stale_sources", []))
+        if not news_items:
+            stale_sources.append("rss:news")
         # 365Scores: feed propio de Liga MX (con imagen)
         try:
             from app.scrapers.scores365_scraper import Scores365Scraper
@@ -774,7 +875,10 @@ def run_sync(db, source: str = "espn"):
                 except (ValueError, TypeError):
                     return None
 
-            for n in Scores365Scraper().get_news(limit=30):
+            scores_news = Scores365Scraper().get_news(limit=30)
+            if not scores_news:
+                stale_sources.append("365scores:news")
+            for n in scores_news:
                 if n.get("url") and n.get("title"):
                     news_items.append(
                         {
@@ -787,34 +891,32 @@ def run_sync(db, source: str = "espn"):
                         }
                     )
         except Exception as e:
-            logger.warning(f"Noticias 365Scores fallaron (no critico): {e}")
+            stale_sources.append("365scores:news")
+            logger.warning("fuente=365scores:news resultado=stale error=%s", type(e).__name__)
 
         # Dedup por enlace
         seen, unique = set(), []
         for n in news_items:
             link = n.get("link")
-            if not link or link in seen:
+            if not link or not n.get("title") or link in seen:
                 continue
             seen.add(link)
             unique.append(n)
 
-        db.query(models.News).delete()
         for n in unique:
-            db.add(
-                models.News(
-                    title=n.get("title"),
-                    link=n.get("link"),
-                    description=n.get("description"),
-                    source=n.get("source"),
-                    image_url=n.get("image_url"),
-                    published_at=n.get("published_at"),
-                )
-            )
+            item = db.query(models.News).filter(models.News.link == n["link"]).first()
+            if item is None:
+                item = models.News(link=n["link"])
+                db.add(item)
+            for field in ("title", "description", "source", "image_url", "published_at"):
+                if n.get(field) is not None:
+                    setattr(item, field, n[field])
         db.commit()
-        logger.info(f"Noticias sincronizadas: {len(unique)} (RSS + 365Scores)")
+        logger.info("fuente=news resultado=%s filas=%s duracion=%.3f", "current" if unique else "stale", len(unique), time.monotonic() - news_started)
     except Exception as e:
         db.rollback()
-        logger.warning(f"Sync de noticias fallo (no critico): {e}")
+        stale_sources.append("rss:news")
+        logger.warning("fuente=news resultado=stale error=%s", type(e).__name__)
 
     logger.info("Sincronizacion completada")
 
@@ -824,6 +926,8 @@ def run_sync(db, source: str = "espn"):
         "players": len(db.query(models.Player).all()),
         "matches": db.query(models.Match).filter(models.Match.season_id == sn.id).count(),
         "season": season_label,
+        "data_status": "stale" if f"{source}:standings" in stale_sources else "current",
+        "stale_sources": sorted(set(stale_sources)),
     }
 
 

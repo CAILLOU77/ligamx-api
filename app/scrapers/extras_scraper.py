@@ -7,7 +7,7 @@
 """
 import logging
 from typing import Optional, Dict, List
-import requests
+from app.scrapers.source_http import fetch
 
 logger = logging.getLogger(__name__)
 
@@ -22,9 +22,7 @@ _HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 
 
 def _get_json(url: str, params: Optional[Dict] = None) -> Dict:
-    r = requests.get(url, headers=_HEADERS, params=params, timeout=20)
-    r.raise_for_status()
-    return r.json()  # type: ignore[no-any-return]
+    return fetch(url, source="extras", headers=_HEADERS, params=params)  # type: ignore[no-any-return]
 
 
 def _event_to_dict(e: Dict) -> Dict:
@@ -58,7 +56,7 @@ def _scorebat_highlights() -> List[Dict]:
     try:
         data = _get_json(SCOREBAT_URL)
     except Exception as e:
-        logger.warning(f"Scorebat fallo: {e}")
+        logger.warning(f"Scorebat fallo: {type(e).__name__}")
         return []
     out = []
     for item in data.get("response", []):
@@ -91,7 +89,7 @@ def get_highlights() -> List[Dict]:
                 d["source"] = "thesportsdb"
                 results.append(d)
     except Exception as e:
-        logger.warning(f"TheSportsDB highlights fallo: {e}")
+        logger.warning(f"TheSportsDB highlights fallo: {type(e).__name__}")
 
     if not results:
         return _scorebat_highlights()
@@ -104,7 +102,7 @@ def get_upcoming_events() -> List[Dict]:
     try:
         data = _get_json(f"{THESPORTSDB_BASE}/eventsnextleague.php", {"id": LIGA_MX_LEAGUE_ID})
     except Exception as e:
-        logger.warning(f"TheSportsDB proximos fallo: {e}")
+        logger.warning(f"TheSportsDB proximos fallo: {type(e).__name__}")
         return []
     return [_event_to_dict(e) for e in (data.get("events") or [])]
 
@@ -115,7 +113,7 @@ def get_team_assets() -> List[Dict]:
     try:
         data = _get_json(THESPORTSDB_TEAMS, {"l": "Mexican Primera League"})
     except Exception as e:
-        logger.warning(f"TheSportsDB fallo: {e}")
+        logger.warning(f"TheSportsDB fallo: {type(e).__name__}")
         return []
     out = []
     for t in data.get("teams", []) or []:
