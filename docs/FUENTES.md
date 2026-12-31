@@ -23,7 +23,7 @@ encontramos un permiso que cubra ese uso.
 |---|---|---|---|
 | `app/`, `scripts/`, `tests/`, `alembic/`, documentación | Propio. Historial: 110 commits del titular, con los nombres Brandon Leon, Brandon Farid Leon Espinoza, BRUCEWAYNE0180 y CAILLOU77; 54 de Kiro Agent y 2 de Copilot | Sin `LICENSE`. `pyproject.toml` ya declara MIT, sin texto que lo respalde | Pendiente: el titular confirma que los cuatro nombres son suyos y que puede licenciar lo generado con asistentes |
 | `portada.svg` | Creada para el proyecto en el PR [#13](https://github.com/CAILLOU77/ligamx-api/pull/13); no incluye escudos ni imágenes externas | Como el código | Revisado |
-| `calendario-liga-mx-torneo-apertura-2026.pdf` | Documento de la Liga MX creado el 9 de junio de 2026, según sus metadatos. Se subió en el commit `8fd07d6` | El PDF no trae licencia. El pie de [ligamx.net](https://ligamx.net/) dice «Prohibida la reproducción total o parcial» | **Permiso pendiente** |
+| `calendario-liga-mx-torneo-apertura-2026.pdf` | Documento de la Liga MX creado el 9 de junio de 2026, según sus metadatos. Se subió en el commit `8fd07d6` | El PDF no trae licencia. El pie de [ligamx.net](https://ligamx.net/) dice «Prohibida la reproducción total o parcial», según la copia de un buscador: el sitio no respondió desde nuestro entorno | **Permiso pendiente** |
 | `docs/etapa-1/cache-evidence/` | Mediciones propias con datos sintéticos | Como el código | Revisado |
 | Nombres de equipos, estadios y jugadores en el código y en `demo` | Hechos públicos | Las marcas pertenecen a sus titulares | Revisado |
 
