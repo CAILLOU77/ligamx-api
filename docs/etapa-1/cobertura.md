@@ -1,5 +1,37 @@
 # Etapa 1 — Cobertura y regresiones
 
+## Resultado final con la etapa integrada (31-12-2026)
+
+Medido con los PR #19 a #25 en `main` y este PR encima. Sustituye los umbrales
+de la medición aislada que sigue más abajo, conservada como historial.
+
+| Medida | Base | Etapa integrada |
+|---|---:|---:|
+| Pruebas aprobadas | 253 | 448, más 23 que requieren PostgreSQL/Redis |
+| Cobertura combinada, líneas + ramas | 67.69% | 81.94% |
+| Mínimo global exigido en CI | ninguno | 80% |
+
+Las 23 omitidas aquí se ejecutan en `postgres.yml` e `instalacion.yml`.
+
+| Módulo crítico | Cobertura | Mínimo en CI |
+|---|---:|---:|
+| `app/season.py` | 100% | 90% |
+| `app/dependencies.py` | 100% | 90% |
+| `app/scrapers/source_http.py` | 100% | 90% |
+| `app/cache.py` | 96.75% | 90% |
+| `app/scrapers/sync_all_stats.py` | 95.16% | 90% |
+| `app/services/sync_service.py` | 82.43% | 80% |
+| `app/scrapers/espn_requests_scraper.py` | 48.96% | sin mínimo propio |
+| `app/scrapers/scores365_scraper.py` | 34.53% | sin mínimo propio |
+
+**Excepción al 90%:** los tres últimos módulos no lo alcanzan. Sus rutas de fallo
+y conservación de datos sí están probadas; falta el parseo de respuestas de
+detalle (alineaciones, eventos, en vivo). Queda pendiente con muestras reales.
+
+---
+
+# Medición aislada del bloque (histórica)
+
 Medición aislada del 31-12-2026, Python 3.12.16, SQLite, datos sintéticos y
 transporte de fuentes simulado. Base: `ff771136d7cc7021caa65239ccf89d84ac943019`.
 Head: commit de este informe en `calidad/etapa-1-cobertura`; no incluye las

@@ -32,15 +32,17 @@ jobs:
           DATABASE_URL: sqlite:///./ci.db
         run: alembic upgrade head
 
-      - name: Tests y cobertura global (mínimo 74%, líneas + ramas)
+      - name: Tests y cobertura global (mínimo 80%, líneas + ramas)
         run: python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=xml
 
       - name: Cobertura crítica medida (mínimo 90% por módulo)
         run: |
           set -e
-          for module in app/cache.py app/season.py app/dependencies.py app/scrapers/sync_all_stats.py; do
+          for module in app/cache.py app/season.py app/dependencies.py app/scrapers/sync_all_stats.py app/scrapers/source_http.py; do
             python -m coverage report --include="$module" --fail-under=90
           done
+          # Por debajo del 90% propuesto; este piso evita que retroceda.
+          python -m coverage report --include="app/services/sync_service.py" --fail-under=80
 
       - name: Conservar informe de cobertura
         if: always()
