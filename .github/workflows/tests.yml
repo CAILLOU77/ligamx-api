@@ -22,7 +22,7 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Lint (ruff)
-        run: ruff check app/ tests/
+        run: ruff check .
 
       - name: Type check (mypy)
         run: mypy app/
@@ -32,5 +32,20 @@ jobs:
           DATABASE_URL: sqlite:///./ci.db
         run: alembic upgrade head
 
-      - name: Run tests
-        run: pytest -q
+      - name: Tests y cobertura global (mínimo 74%, líneas + ramas)
+        run: python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=xml
+
+      - name: Cobertura crítica medida (mínimo 90% por módulo)
+        run: |
+          set -e
+          for module in app/cache.py app/season.py app/dependencies.py app/scrapers/sync_all_stats.py; do
+            python -m coverage report --include="$module" --fail-under=90
+          done
+
+      - name: Conservar informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-python-3.12
+          path: coverage.xml
+          if-no-files-found: warn
