@@ -1,0 +1,53 @@
+name: Error · Bug report
+description: Algo no funciona como debería. Something is not working.
+title: "[Error] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Antes de enviar, retira claves, cadenas de conexión (`DATABASE_URL`, `REDIS_URL`) y datos personales.**
+        Please remove keys, connection strings and personal data. English is welcome.
+        Si es una vulnerabilidad, no la describas aquí: sigue [SECURITY.md](https://github.com/CAILLOU77/ligamx-api/blob/main/SECURITY.md).
+  - type: textarea
+    id: entorno
+    attributes:
+      label: Entorno · Environment
+      value: |
+        - Sistema:
+        - Python:
+        - Commit:
+        - Base (SQLite o PostgreSQL):
+        - Redis (sí o no):
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos mínimos · Steps to reproduce
+      description: Si puedes, usa los datos ficticios de `examples/cargar_datos.py`.
+      placeholder: |
+        1. python examples/cargar_datos.py
+        2. curl http://127.0.0.1:8000/teams/101
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado · Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: observado
+    attributes:
+      label: Resultado observado · Actual result
+      description: Incluye el estado HTTP y el mensaje, sin claves.
+    validations:
+      required: true
+  - type: checkboxes
+    id: revision
+    attributes:
+      label: Revisión · Checklist
+      options:
+        - label: Retiré claves, cadenas de conexión y datos personales. I removed all secrets and personal data.
+          required: true
