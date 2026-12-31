@@ -49,7 +49,10 @@ def get_matches(
     season: str | None = Query(None, description="Etiqueta o ano; por defecto todas las temporadas"),
     db: Session = Depends(get_db),
 ):
-    q = db.query(models.Match).options(joinedload(models.Match.home_team), joinedload(models.Match.away_team))
+    q = db.query(models.Match).options(
+        joinedload(models.Match.home_team).joinedload(models.Team.stadium),
+        joinedload(models.Match.away_team).joinedload(models.Team.stadium),
+    )
     q = _with_season(q, db, season)
     if team_id is not None:
         q = q.filter((models.Match.home_team_id == team_id) | (models.Match.away_team_id == team_id))

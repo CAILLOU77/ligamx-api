@@ -25,9 +25,14 @@ def list_seasons(db: Session = Depends(get_db)):
     Util para el historico multi-temporada: cada torneo es 'Apertura/Clausura AAAA'."""
     seasons = db.query(models.Season).order_by(models.Season.year.desc(), _apertura_first().desc()).all()
     current = latest_season(db)
+    counts = {
+        season_id: count
+        for season_id, count in db.query(models.Match.season_id, func.count(models.Match.id))
+        .group_by(models.Match.season_id).all()
+    }
     out = []
     for s in seasons:
-        matches = db.query(func.count(models.Match.id)).filter(models.Match.season_id == s.id).scalar()
+        matches = counts.get(s.id, 0)
         out.append({
             "id": s.id, "name": s.name, "year": s.year,
             "tournament": s.tournament_type, "matches": matches,
@@ -86,7 +91,7 @@ def compare_seasons(
 @router.get("/standings", response_model=list[schemas.StandingResponse])
 def get_standings(season: str = Query(None, description="Etiqueta ('Apertura 2026') o ano; por defecto la vigente"), db: Session = Depends(get_db)):
     season_id = resolve_season_id(db, season)
-    q = db.query(models.Standing).options(joinedload(models.Standing.team))
+    q = db.query(models.Standing).options(joinedload(models.Standing.team).joinedload(models.Team.stadium))
     if season_id is not None:
         q = q.filter(models.Standing.season_id == season_id)
     return q.order_by(models.Standing.position).all()

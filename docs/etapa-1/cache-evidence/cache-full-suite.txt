@@ -1,0 +1,64 @@
+/workspace/ligamx-api/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+.............................................................            [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------
+app/__init__.py                             0      0      0      0   100%
+app/cache.py                               99      4     24      0    97%   43-44, 147-148
+app/database.py                            16      2      4      2    80%   10, 16
+app/db_identity.py                         25      2      6      2    87%   20, 22
+app/dependencies.py                        45      0     14      0   100%
+app/main.py                                72      8     10      3    87%   34->41, 49-51, 54-55, 101-102, 121
+app/metrics.py                             34      2      4      0    95%   58-59
+app/models.py                             230      0      0      0   100%
+app/rate_limit.py                           7      0      0      0   100%
+app/routers/__init__.py                     0      0      0      0   100%
+app/routers/analytics.py                  297     23     98     18    89%   39, 40->43, 75->77, 81->93, 125, 144-145, 175, 178->196, 189-192, 204->206, 231, 267-274, 467->470, 524, 526, 528, 530, 557
+app/routers/extras.py                      20      4      0      0    80%   14, 22, 30, 36
+app/routers/health.py                      49      8      2      1    82%   31-33, 35-39
+app/routers/live.py                        40     13      6      1    61%   27, 51-52, 61-62, 64-72
+app/routers/matches.py                    226     20     46      8    88%   58, 60, 195, 211-212, 230-233, 261, 310, 320, 324, 334, 432->435, 489-494
+app/routers/news.py                         8      0      0      0   100%
+app/routers/odds.py                        30      2     10      2    90%   68, 70
+app/routers/overview.py                    32      1      8      4    88%   15, 40->48, 44->48, 54->57
+app/routers/players.py                    271     15     92     16    90%   51-56, 67, 80->79, 153, 279->308, 357, 359, 366, 368, 371, 389, 409->411, 471->490, 486->481, 488->481, 519
+app/routers/scores365.py                  136      8     28      9    90%   26->28, 28->30, 36, 42, 49, 71, 77, 101, 172->180, 182->188, 184->188, 189->199, 196, 203, 253->251
+app/routers/search.py                      24      0      0      0   100%
+app/routers/sofascore.py                   18      5      0      0    72%   14, 18, 22, 26, 30
+app/routers/stadiums.py                    12      0      0      0   100%
+app/routers/standings.py                  185     10     66     12    90%   108, 114, 118, 137, 196->198, 200, 217-220, 256, 291->297, 294->297, 336->338, 340
+app/routers/stats.py                       10      0      0      0   100%
+app/routers/sync.py                        69     13     12      2    81%   19-20, 37-41, 56-58, 125-126, 134
+app/routers/teams.py                      154      4     38      6    94%   82, 90->86, 130-133, 164->186, 254->263, 257->263
+app/schemas.py                            202      2      8      3    98%   10, 11->13, 36
+app/scrapers/__init__.py                    0      0      0      0   100%
+app/scrapers/base.py                       22      6      0      0    73%   11, 15, 19, 23, 27, 31
+app/scrapers/demo_scraper.py               16      0      0      0   100%
+app/scrapers/espn_requests_scraper.py     285    170     84      7    38%   11-19, 63, 69, 101->100, 103, 133-134, 140, 146-148, 171-233, 236-266, 275-297, 306-345, 356, 358-384, 394, 396-426, 435-456, 480-486
+app/scrapers/extras_scraper.py             71     54     16      0    20%   25-27, 31-36, 58-76, 85-98, 104-109, 115-136, 140-143
+app/scrapers/factory.py                     8      0      2      0   100%
+app/scrapers/news_scraper.py               51     40     20      0    15%   30-36, 40-43, 48-56, 61-95
+app/scrapers/scores365_scraper.py         379    260    112      2    30%   56-61, 65-73, 87, 90-104, 108, 111-129, 132-152, 157-167, 174-175, 180-225, 229, 234, 242-252, 269-297, 360-384, 387, 400-432, 435-452, 459-462, 466-469, 477-530, 540-560, 566-581, 588-615, 640-642, 680, 682->688, 701-726
+app/scrapers/sofascore_scraper.py          80     68     30      0    11%   11-13, 17-30, 34-35, 39-40, 44-45, 49-93
+app/scrapers/sync_all_stats.py             77     73     34      0     4%   6-91
+app/season.py                              25      1      8      0    97%   54
+app/services/player_identity.py            92      9     44      8    88%   66, 77, 81, 83, 96, 115->117, 152-153, 157-158
+app/services/sync_service.py              554    291    186     20    47%   43-63, 89-90, 93->82, 96->82, 142, 155-157, 175-179, 188, 193->185, 201-228, 244, 262-269, 278-361, 368-393, 398-401, 414-415, 423-438, 444-462, 477, 484, 505, 507, 510, 522, 530, 538->520, 595, 601-602, 667-821, 833-869, 883, 892-894, 897, 915-918, 933-968
+-----------------------------------------------------------------------------------
+TOTAL                                    3971   1118   1012    126    68%
+Coverage XML written to file /tmp/cache-coverage.xml
+277 passed, 1 warning in 46.74s

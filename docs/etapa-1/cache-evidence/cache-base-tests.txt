@@ -1,0 +1,149 @@
+/workspace/ligamx-api/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........FF..F.F.F.FFF..FFF                                               [100%]
+=================================== FAILURES ===================================
+_______________ test_fallo_redis_reutiliza_memoria_y_se_recupera _______________
+tests/test_cache_resilience.py:66: in test_fallo_redis_reutiliza_memoria_y_se_recupera
+    assert source() == source() == {"version": 1}
+E   AssertionError: assert {'version': 1} == {'version': 2}
+E     
+E     Differing items:
+E     {'version': 1} != {'version': 2}
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:29:56,706 WARNING app.cache Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+2026-12-31 19:29:56,706 WARNING app.cache Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+2026-12-31 19:29:56,706 WARNING app.cache Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+2026-12-31 19:29:56,706 WARNING app.cache Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+------------------------------ Captured log call -------------------------------
+WARNING  app.cache:cache.py:64 Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+WARNING  app.cache:cache.py:69 Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+WARNING  app.cache:cache.py:64 Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+WARNING  app.cache:cache.py:69 Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_fallo_redis_reutiliza_mem0/no-existe. No such file or directory.
+______________ test_redis_lento_abre_circuito_y_no_repite_espera _______________
+tests/test_cache_resilience.py:92: in test_redis_lento_abre_circuito_y_no_repite_espera
+    assert source() == 1
+E   assert 2 == 1
+E    +  where 2 = <function test_redis_lento_abre_circuito_y_no_repite_espera.<locals>.source at 0x7f220b5ecf40>()
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:29:56,979 WARNING app.cache Redis get fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+2026-12-31 19:29:57,080 WARNING app.cache Redis set fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+2026-12-31 19:29:57,181 WARNING app.cache Redis get fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+------------------------------ Captured log call -------------------------------
+WARNING  app.cache:cache.py:64 Redis get fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+WARNING  app.cache:cache.py:69 Redis set fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+WARNING  app.cache:cache.py:64 Redis get fallo: Timeout reading from /tmp/pytest-of-root/pytest-4/test_redis_lento_abre_circuito0/redis.sock
+____________ test_fallo_de_escritura_conserva_resultado_en_memoria _____________
+tests/test_cache_resilience.py:137: in test_fallo_de_escritura_conserva_resultado_en_memoria
+    assert source() == source() == {"n": 1}
+E   AssertionError: assert {'n': 1} == {'n': 2}
+E     
+E     Differing items:
+E     {'n': 1} != {'n': 2}
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:29:59,855 WARNING app.cache Redis set fallo: command not allowed when used memory > 'maxmemory'.
+2026-12-31 19:29:59,857 WARNING app.cache Redis set fallo: command not allowed when used memory > 'maxmemory'.
+------------------------------ Captured log call -------------------------------
+WARNING  app.cache:cache.py:69 Redis set fallo: command not allowed when used memory > 'maxmemory'.
+WARNING  app.cache:cache.py:69 Redis set fallo: command not allowed when used memory > 'maxmemory'.
+_______________ test_invalidar_y_metricas_con_redis_inaccesible ________________
+tests/test_cache_resilience.py:167: in test_invalidar_y_metricas_con_redis_inaccesible
+    assert cache.cache_stats()["live"] == 1
+E   assert 0 == 1
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:30:00,274 WARNING app.cache Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_invalidar_y_metricas_con_0/ausente. No such file or directory.
+2026-12-31 19:30:00,275 WARNING app.cache Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_invalidar_y_metricas_con_0/ausente. No such file or directory.
+------------------------------ Captured log call -------------------------------
+WARNING  app.cache:cache.py:64 Redis get fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_invalidar_y_metricas_con_0/ausente. No such file or directory.
+WARNING  app.cache:cache.py:69 Redis set fallo: Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_invalidar_y_metricas_con_0/ausente. No such file or directory.
+_________________ test_clave_no_reutiliza_dia_ni_ano_anterior __________________
+tests/test_cache_resilience.py:207: in test_clave_no_reutiliza_dia_ni_ano_anterior
+    assert source() == 2027
+E   assert 2026 == 2027
+E    +  where 2026 = <function test_clave_no_reutiliza_dia_ni_ano_anterior.<locals>.source at 0x7f220b5efb00>()
+___________________ test_mutar_respuesta_no_contamina_cache ____________________
+tests/test_cache_resilience.py:235: in test_mutar_respuesta_no_contamina_cache
+    assert second == {"events": [{"score": 1}]}
+E   AssertionError: assert {'events': [{'score': 99}]} == {'events': [{'score': 1}]}
+E     
+E     Differing items:
+E     {'events': [{'score': 99}]} != {'events': [{'score': 1}]}
+E     Use -v to get more diff
+___________ test_inicio_redis_caido_conserva_cliente_para_reintentar ___________
+tests/test_cache_resilience.py:249: in test_inicio_redis_caido_conserva_cliente_para_reintentar
+    assert module._redis is not None
+E   AssertionError: assert None is not None
+E    +  where None = <module 'cache_isolated' from '/workspace/ligamx-api/app/cache.py'>._redis
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:30:00,664 WARNING cache_isolated Cache: Redis no disponible (Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_inicio_redis_caido_conser0/ausente.sock. No such file or directory.); se usa cache en proceso
+------------------------------ Captured log call -------------------------------
+WARNING  cache_isolated:cache.py:36 Cache: Redis no disponible (Error 2 connecting to /tmp/pytest-of-root/pytest-4/test_inicio_redis_caido_conser0/ausente.sock. No such file or directory.); se usa cache en proceso
+_______ test_invalidacion_durante_descarga_no_reintroduce_valor_anterior _______
+tests/test_cache_resilience.py:276: in test_invalidacion_durante_descarga_no_reintroduce_valor_anterior
+    assert source() == 2
+E   assert 1 == 2
+E    +  where 1 = <function test_invalidacion_durante_descarga_no_reintroduce_valor_anterior.<locals>.source at 0x7f220b4a4ea0>()
+__________________ test_seasons_agrupa_conteos_sin_n_mas_uno ___________________
+tests/test_seasons_query_count.py:30: in test_seasons_agrupa_conteos_sin_n_mas_uno
+    assert len(queries) == 3, queries
+E   AssertionError: ['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...nWHERE matches.season_id = ?', 'SELECT count(matches.id) AS count_1 
+E     FROM matches 
+E     WHERE matches.season_id = ?', ...]
+E   assert 13 == 3
+E    +  where 13 = len(['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...nWHERE matches.season_id = ?', 'SELECT count(matches.id) AS count_1 \nFROM matches \nWHERE matches.season_id = ?', ...])
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:30:01,101 INFO ligamx.access GET /seasons 200 9.1ms
+2026-12-31 19:30:01,102 INFO httpx HTTP Request: GET http://testserver/seasons "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:103 GET /seasons 200 9.1ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/seasons "HTTP/1.1 200 OK"
+_ test_serializacion_carga_estadios_sin_consultas_extra[/matches?season=Apertura%202026] _
+tests/test_seasons_query_count.py:49: in test_serializacion_carga_estadios_sin_consultas_extra
+    assert len(queries) == 2, queries
+E   AssertionError: ['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...diums.latitude AS stadiums_latitude, stadiums.longitude AS stadiums_longitude 
+E     FROM stadiums 
+E     WHERE stadiums.id = ?']
+E   assert 3 == 2
+E    +  where 3 = len(['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...diums.latitude AS stadiums_latitude, stadiums.longitude AS stadiums_longitude \nFROM stadiums \nWHERE stadiums.id = ?'])
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:30:01,211 INFO ligamx.access GET /matches 200 13.8ms
+2026-12-31 19:30:01,212 INFO httpx HTTP Request: GET http://testserver/matches?season=Apertura%202026 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:103 GET /matches 200 13.8ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/matches?season=Apertura%202026 "HTTP/1.1 200 OK"
+_ test_serializacion_carga_estadios_sin_consultas_extra[/standings?season=Apertura%202026] _
+tests/test_seasons_query_count.py:49: in test_serializacion_carga_estadios_sin_consultas_extra
+    assert len(queries) == 2, queries
+E   AssertionError: ['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...diums.latitude AS stadiums_latitude, stadiums.longitude AS stadiums_longitude 
+E     FROM stadiums 
+E     WHERE stadiums.id = ?']
+E   assert 3 == 2
+E    +  where 3 = len(['SELECT seasons.id AS seasons_id, seasons.name AS seasons_name, seasons.year AS seasons_year, seasons.tournament_type...diums.latitude AS stadiums_latitude, stadiums.longitude AS stadiums_longitude \nFROM stadiums \nWHERE stadiums.id = ?'])
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 19:30:01,318 INFO ligamx.access GET /standings 200 8.4ms
+2026-12-31 19:30:01,318 INFO httpx HTTP Request: GET http://testserver/standings?season=Apertura%202026 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:103 GET /standings 200 8.4ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/standings?season=Apertura%202026 "HTTP/1.1 200 OK"
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_cache_resilience.py::test_fallo_redis_reutiliza_memoria_y_se_recupera
+FAILED tests/test_cache_resilience.py::test_redis_lento_abre_circuito_y_no_repite_espera
+FAILED tests/test_cache_resilience.py::test_fallo_de_escritura_conserva_resultado_en_memoria
+FAILED tests/test_cache_resilience.py::test_invalidar_y_metricas_con_redis_inaccesible
+FAILED tests/test_cache_resilience.py::test_clave_no_reutiliza_dia_ni_ano_anterior
+FAILED tests/test_cache_resilience.py::test_mutar_respuesta_no_contamina_cache
+FAILED tests/test_cache_resilience.py::test_inicio_redis_caido_conserva_cliente_para_reintentar
+FAILED tests/test_cache_resilience.py::test_invalidacion_durante_descarga_no_reintroduce_valor_anterior
+FAILED tests/test_seasons_query_count.py::test_seasons_agrupa_conteos_sin_n_mas_uno
+FAILED tests/test_seasons_query_count.py::test_serializacion_carga_estadios_sin_consultas_extra[/matches?season=Apertura%202026]
+FAILED tests/test_seasons_query_count.py::test_serializacion_carga_estadios_sin_consultas_extra[/standings?season=Apertura%202026]
+11 failed, 15 passed, 1 warning in 6.46s
