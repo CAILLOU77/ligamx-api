@@ -1,14 +1,19 @@
 #!/usr/bin/env python
 """Kit de recuperacion de la base de datos (Liga MX API).
 
-Pensado para cuando caduca la base PostgreSQL del plan free de Render (~30 dias):
-creas una base nueva, defines DATABASE_URL y corres ESTE script. En un solo
-comando deja la API lista: verifica la conexion, aplica las migraciones y
-sincroniza todos los datos de la temporada vigente.
+La base PostgreSQL de este proyecto está en Neon; Render aloja el servicio web,
+no la base. Este script sirve para inicializar o recuperar una base destino
+indicada por DATABASE_URL: verifica la conexión, aplica migraciones y sincroniza
+los datos disponibles de la temporada vigente. No restaura una copia de
+seguridad ni garantiza recuperar todo el histórico.
+
+ATENCIÓN: modifica la base destino y consulta fuentes externas durante el sync.
+Comprueba DATABASE_URL, permisos y copias de seguridad; ensaya primero sobre una
+copia desechable. Ejecutarlo contra producción requiere autorización expresa.
 
 Uso (desde la raiz del repo):
 
-    export DATABASE_URL="postgresql://...."   # la nueva base
+    export DATABASE_URL="postgresql://...."   # base destino verificada
     python scripts/recover.py                 # temporada vigente (ESPN)
     python scripts/recover.py --source espn   # fuente explicita
     python scripts/recover.py --skip-migrate  # si ya migraste
