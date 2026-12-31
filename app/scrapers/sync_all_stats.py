@@ -2,6 +2,7 @@ import re
 import time
 import logging
 from app.scrapers.source_http import InvalidSourceData
+from app.providers import aggregate_snapshot
 
 from typing import Any
 from app import models
@@ -52,7 +53,7 @@ def sync_all_stats(db, matches, scraper, tmap, season=None):
         raise InvalidSourceData("Lote de partidos incompleto")
     snapshots = {}
     for eid, match in finished.items():
-        data = scraper._get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event={eid}")
+        data = aggregate_snapshot(scraper, eid)
         teams = data.get("boxscore", {}).get("teams")
         if (not isinstance(teams, list) or len(teams) != 2 or
                 {t.get("team", {}).get("displayName") for t in teams} != {match.get("home_team"), match.get("away_team")} or

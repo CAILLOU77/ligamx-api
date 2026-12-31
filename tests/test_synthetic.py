@@ -266,3 +266,16 @@ def test_proceso_nuevo_todas_las_rutas_con_red_cortada(tmp_path):
     assert proof["documented_operations"] == proof["passed"] == 217
     assert proof["failed"] == proof["outgoing_attempts"] == []
     assert Path("docs/ENDPOINTS.md").exists()
+
+
+def test_puerto_agregados_conserva_legacy_y_no_exige_http_a_otro_adaptador():
+    from app.providers import aggregate_snapshot
+    snapshot = {"boxscore": {"teams": []}, "keyEvents": []}
+    legacy = type("Legacy", (), {})()
+    legacy._get_json = Mock(return_value=snapshot)
+    assert aggregate_snapshot(legacy, "123") is snapshot
+    legacy._get_json.assert_called_once_with("https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=123")
+    other = type("OtroAdaptador", (), {})()
+    other.get_aggregate_snapshot = Mock(return_value=snapshot)
+    assert aggregate_snapshot(other, "123") is snapshot
+    other.get_aggregate_snapshot.assert_called_once_with("123")

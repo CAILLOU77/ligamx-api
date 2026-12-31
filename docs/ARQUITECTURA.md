@@ -64,7 +64,9 @@ flowchart LR
 `get_scraper` conserva su interfaz pública e invoca el registro para las fuentes
 reales. Los nombres `ESPNRequestsScraper` y `Scores365Scraper` en los consumidores
 son factories de compatibilidad; sus implementaciones legacy no se modifican.
-La referencia directa a la clase ESPN en sync se conserva **solo** para comprobar
+El puerto `aggregate_snapshot` también extrae del servicio la URL del resumen
+legacy; una fuente nueva puede implementar `get_aggregate_snapshot(event_id)`
+sin ejecutar HTTP a ESPN. La referencia directa a la clase ESPN en sync se conserva **solo** para comprobar
 si el adaptador legacy admite el detalle estricto mediante `isinstance`.
 
 ## Contrato de adaptador
@@ -95,6 +97,17 @@ Reglas para implementaciones nuevas:
    adaptador introduce evasión de bloqueos, cookies ajenas ni rotación de IP.
 5. Añadir pruebas de contrato con fixtures permitidas y propias, sin secretos ni
    payloads redistribuidos sin permiso. Probar fallos y conservación de datos.
+
+El agregado histórico conserva su snapshot de compatibilidad ya validado:
+`boxscore.teams` (dos equipos con `team.displayName` y lista `statistics` de
+`name`/`displayValue`) y `keyEvents` (tipo, equipo, reloj y participantes con
+ids/nombres). Se valida integridad y número de goles antes de escribir. No es
+un payload que haya que copiar de un proveedor: una fuente autorizada debe
+proyectar sus datos permitidos a esos campos en `get_aggregate_snapshot`. Se
+mantiene este parser legado para no cambiar los resultados productivos; su
+migración a otro modelo canónico sería otro cambio con pruebas y autorización.
+Synthetic persiste directamente sus agregados propios del mismo escenario y
+no usa ese resumen legacy.
 
 Estos son contratos de compatibilidad **por rol**, no una promesa de que los
 esquemas externos de los proveedores sean iguales entre sí. Las pruebas del
@@ -184,6 +197,9 @@ redistribución. Antes de añadir una fuente:
    es un nombre de diseño: **esta PR no implementa ni habilita ese proveedor**.
 3. Añadir una factory explícita a `REGISTRY[rol]["autorizado"]`, con módulo y
    constructor de código revisado. No aceptar un import desde una variable.
+   Para el rol principal, implementar también `get_aggregate_snapshot` con el
+   snapshot de compatibilidad anterior si debe alimentar agregados históricos;
+   no delegar al transporte ESPN de fallback.
 4. Probar el contrato y las degradaciones con datos redistribuibles. Las pruebas
    de todos los roles deben seguir funcionando en synthetic y sin credenciales.
 5. Seleccionarlo de forma explícita con `LIGAMX_PROVIDER_<ROL>=autorizado` en una

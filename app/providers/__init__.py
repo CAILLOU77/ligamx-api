@@ -55,3 +55,17 @@ def get_sofascore_events(*args, **kwargs):
 
 def get_match_details(*args, **kwargs):
     return get_provider("sofascore").get_match_details(*args, **kwargs)
+
+
+def aggregate_snapshot(provider, event_id):
+    """Puerto de agregados: compatibilidad exacta para legacy, extensión explícita.
+
+    El servicio no conoce URLs ni transporte. Una futura fuente autorizada
+    implementa get_aggregate_snapshot y traduce sus datos al snapshot validado
+    por sync_all_stats, sin ejecutar una petición ESPN.
+    """
+    if hasattr(provider, "get_aggregate_snapshot"):
+        return provider.get_aggregate_snapshot(event_id)
+    return provider._get_json(
+        f"https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event={event_id}"
+    )
