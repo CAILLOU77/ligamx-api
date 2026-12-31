@@ -12,6 +12,7 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 - Guías de inicio en español e inglés, catálogo completo de rutas y guía de operación.
 - Guía para contribuir, política de seguridad, código de conducta y plantillas.
 - El contacto de OpenAPI apunta al repositorio mantenido, sin publicar correo (#31).
+- OpenAPI ya no promete Apertura 2026: remite a `/season` para conocer el torneo vigente y los datos cargados (#33).
 
 ## 31 de diciembre de 2026
 
