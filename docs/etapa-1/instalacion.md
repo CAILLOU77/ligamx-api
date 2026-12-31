@@ -41,6 +41,16 @@ El caso antiguo devolvía éxito y estampaba `head` aunque faltaban columnas.
 El caso parcial sin `teams` intentaba recrear `news` y lanzaba un error SQL,
 en lugar de detenerse antes del DDL.
 
+También se ejecutó el CMD Docker original sobre la imagen construida:
+
+```text
+alembic upgrade head '&&' uvicorn app.main:app --host 0.0.0.0 --port 8000
+exit=2
+alembic: error: unrecognized arguments: && uvicorn app.main:app ...
+command -v curl
+curl_no_instalado
+```
+
 Después:
 
 ```text

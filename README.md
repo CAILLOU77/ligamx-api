@@ -206,7 +206,7 @@ Fuentes válidas para `source`: `espn` (recomendada), `365scores`, `demo` (datos
 | `LOG_LEVEL` | Nivel de logging (`DEBUG`/`INFO`/`WARNING`...) | `INFO` |
 | `REDIS_URL` | Si se define, usa Redis como caché compartido entre workers (si no, caché en proceso) | — |
 
-> El esquema `postgres://` se normaliza automáticamente a `postgresql://`.
+> También se acepta el esquema heredado `postgres://` para PostgreSQL.
 
 ---
 
