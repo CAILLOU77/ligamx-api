@@ -15,6 +15,7 @@ from typing import List, Dict, Optional
 import logging
 
 import feedparser
+from app.scrapers.source_http import fetch, InvalidSourceData
 
 logger = logging.getLogger(__name__)
 
@@ -56,16 +57,27 @@ def _entry_image(entry) -> Optional[str]:
     return None
 
 
+class NewsBatch(list):
+    """Lista compatible con los consumidores existentes, con diagnóstico del lote."""
+    def __init__(self, items, stale_sources):
+        super().__init__(items)
+        self.stale_sources = stale_sources
+
+
 def fetch_news(limit: int = 50) -> List[Dict]:
     """Devuelve noticias recientes de Liga MX, deduplicadas por enlace."""
     news: List[Dict] = []
     seen_links = set()
+    stale_sources = []
 
     for url, source in RSS_FEEDS:
         try:
-            feed = feedparser.parse(url)
+            feed = feedparser.parse(fetch(url, source="rss", json=False))
+            if feed.bozo or not feed.entries:
+                raise InvalidSourceData("RSS inválido")
         except Exception as e:
-            logger.warning(f"RSS fallo ({source}): {e}")
+            stale_sources.append("rss:" + source.lower().replace(" ", "-"))
+            logger.warning(f"RSS fallo ({source}): {type(e).__name__}")
             continue
 
         for entry in feed.entries:
@@ -92,4 +104,4 @@ def fetch_news(limit: int = 50) -> List[Dict]:
 
     # Mas recientes primero (los que no traen fecha van al final)
     news.sort(key=lambda n: n["published_at"] or datetime.min, reverse=True)
-    return news[:limit]
+    return NewsBatch(news[:limit], stale_sources)
