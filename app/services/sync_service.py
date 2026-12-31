@@ -1001,6 +1001,20 @@ def run_sync(db, source: str = "espn"):
         logger.error(f"Sync fallo durante la escritura, rollback aplicado. Los datos previos se conservan: {type(e).__name__}")
         raise
 
+    # Demo es una fuente local completa, no una base para enriquecer con datos
+    # reales. Salir ANTES de cualquier proveedor evita conexiones aun cuando
+    # los enriquecimientos capturen sus errores y el sync parezca exitoso.
+    if source == "demo":
+        return {
+            "stadiums": len(raw_stadiums),
+            "teams": len(raw_teams),
+            "players": db.query(models.Player).count(),
+            "matches": db.query(models.Match).filter(models.Match.season_id == sn.id).count(),
+            "season": season_label,
+            "data_status": "current",
+            "stale_sources": [],
+        }
+
     # -------- FASE 3: ENRICH (aislado, no critico) --------
     # Escudos, fundacion y capacidad via TheSportsDB (cruce por idESPN)
     observe("extras:assets", lambda: _enrich_team_assets(db))
