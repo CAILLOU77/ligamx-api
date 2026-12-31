@@ -161,3 +161,30 @@ Resultados:
   permanecen en su temporada original.
 - Este bloque no impone ni rebaja umbrales de cobertura. El 80 % global / 90 %
   crítico propuesto corresponde al bloque de cobertura y aún no se alcanza aquí.
+
+## Cambios de ESPN detectados con datos reales (31-12-2026)
+
+La primera corrida de `sync.yml` con esta etapa en `main` llegó a ESPN y recibió
+HTTP 400. No escribió partidos ni tabla. Causas corregidas:
+
+- **Fechas:** ESPN rechaza `dates=AAAAMMDD-AAAAMMDD`. Se pide cada mes con
+  `dates=AAAAMM&limit=500`. El Apertura 2026 devuelve 167 partidos: 153 de fase
+  regular y 14 de Liguilla.
+- **Tabla en ceros:** ESPN ya publica la del Clausura 2027. Habría reemplazado la
+  del Apertura 2026. Si `played` difiere de los partidos regulares terminados en
+  más de uno, o los supera, la tabla se reconstruye desde los resultados.
+- **Fase oficial:** `season.slug` separa `torneo-*` de Play-In y Liguilla. La
+  inferencia por número de partidos queda como respaldo si falta ese dato.
+- **Goles repetidos:** el partido 401876940 trae dos veces cada gol tras una
+  corrección. Se conserva la versión más reciente solo si así cuadra con el
+  marcador oficial; si no, el lote se sigue rechazando.
+- **Aplazados:** ESPN no informa la jornada. Una jornada deducida de la fecha ya
+  no reemplaza la guardada.
+
+Ensayo: PostgreSQL 15 con los 153 partidos y la tabla de producción, ESPN real,
+dos corridas. Resultado idéntico en ambas: 167 partidos, los 153 ids conservados,
+18 equipos con 17 jugados, 355 filas de estadísticas y 196 goleadores.
+
+Límites: la numeración de jornadas sigue siendo aproximada en la jornada doble
+(la 12 agrupa 18 partidos y las siguientes quedan una por debajo). Los goleadores
+incluyen los goles de Liguilla, como antes. SofaScore respondió 403 en el ensayo.

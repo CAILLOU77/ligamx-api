@@ -161,6 +161,7 @@ def calculate_week_numbers(matches: List[Dict[str, Any]]):
             match["week"] = next(iter(official))
         else:
             match["week"] = fallback_by_window[window]
+        match["week_inferred"] = True
 
 
 def compute_standings_from_matches(matches):
@@ -652,10 +653,15 @@ def _matches_of_season(db, matches, season_label, source):
 def _regular_season_matches(matches, team_count):
     """Partidos que cuentan para la tabla general, sin Play-In ni Liguilla.
 
-    ESPN no informa la fase. La fase regular es a una sola vuelta: ningún equipo
-    juega más de ``team_count - 1`` partidos y todo cruce posterior entre los
-    mismos dos equipos es de la fase final. Solo se filtra si se supera ese tope
-    y hay eliminados; si todos jugaron lo mismo no hay fase final que separar."""
+    Si la fuente informa la fase de todos los partidos (ESPN: ``torneo-apertura``
+    frente a ``apertura---finals``), decide ese dato. Si falta, se infiere: la
+    fase regular es a una sola vuelta, así que ningún equipo juega más de
+    ``team_count - 1`` partidos y todo cruce posterior entre los mismos dos
+    equipos es de la fase final. Solo se filtra si se supera ese tope y hay
+    eliminados; si todos jugaron lo mismo no hay fase final que separar."""
+    phases = [str(match.get("phase") or "") for match in matches]
+    if phases and all(phases) and any(phase.startswith("torneo-") for phase in phases):
+        return [match for match, phase in zip(matches, phases) if phase.startswith("torneo-")]
     played: dict[Any, int] = {}
     for match in matches:
         for side in ("home_team", "away_team"):
@@ -792,7 +798,10 @@ def _write_season_data(
         match.home_score = raw_match.get("home_score")
         match.away_score = raw_match.get("away_score")
         match.status = raw_match.get("status", "scheduled")
-        match.week_number = raw_match.get("week")
+        # Una jornada deducida de la fecha no reemplaza la ya guardada: un
+        # partido aplazado conserva su jornada aunque se juegue semanas después.
+        if not (raw_match.get("week_inferred") and match.week_number):
+            match.week_number = raw_match.get("week")
         match.stage_name = raw_match.get("stage_name")
         match.round_name = raw_match.get("round_name")
         if eid is not None:
@@ -898,16 +907,23 @@ def run_sync(db, source: str = "espn"):
     # get_matches de ESPN aborta si falta una ventana: solo llegamos con las
     # seis ventanas completas. No asumimos un identificador oficial no verificado.
     season_matches = _matches_of_season(db, raw_matches, f"{tournament} {current_year}", source)
+    # La tabla general no incluye Play-In ni Liguilla.
+    regular_matches = _regular_season_matches(season_matches, len(raw_teams))
     counts = {t["name"]: 0 for t in raw_teams}
-    for match in season_matches:
+    for match in regular_matches:
         if match.get("status") == "finished":
             for side in ("home_team", "away_team"):
                 name = match.get(side)
                 counts[name] = counts.get(name, 0) + 1
     no_finished = not any(counts.values())
-    if source == "espn" and any(r.get("played", 0) > counts.get(r.get("team_name"), 0) for r in raw_standings):
+    # ESPN publica la tabla del torneo siguiente (en ceros) antes de que cambie el
+    # torneo vigente. Solo se tolera un partido de retraso; más allá, o si suma
+    # partidos de más, la tabla es de otro torneo y se reconstruye.
+    if source == "espn" and any(
+        not 0 <= counts.get(r.get("team_name"), 0) - (r.get("played") or 0) <= 1 for r in raw_standings
+    ):
         if max(counts.values(), default=0) <= len(raw_teams) - 1:
-            raw_standings = compute_standings_from_matches(season_matches)
+            raw_standings = compute_standings_from_matches(regular_matches)
             # Los equipos que aún no debutan tienen ceros calculados, no resultados inventados.
             if raw_standings:
                 present = {r["team_name"] for r in raw_standings}
