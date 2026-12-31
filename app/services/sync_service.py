@@ -288,7 +288,10 @@ def _sync_sofascore_event_ids(db):
         sofascore_events = get_sofascore_events()
         logger.info(f"SofaScore events found: {len(sofascore_events)}")
 
-        matches = db.query(models.Match).all()
+        tournament, year = current_tournament()
+        matches = (db.query(models.Match)
+                   .join(models.Season, models.Match.season_id == models.Season.id)
+                   .filter(models.Season.year == year, models.Season.tournament_type == tournament).all())
         updated = 0
 
         for match in matches:
@@ -298,15 +301,26 @@ def _sync_sofascore_event_ids(db):
             if not home_team or not away_team:
                 continue
 
+            candidates = []
             for event in sofascore_events:
                 event_home = event.get("homeTeam", {}).get("name", "")
                 event_away = event.get("awayTeam", {}).get("name", "")
-
-                if _teams_match(home_team, event_home) and _teams_match(away_team, event_away):
-                    match.sofascore_event_id = event.get("id")
-                    db.add(match)
-                    updated += 1
-                    break
+                timestamp = event.get("startTimestamp")
+                if not isinstance(timestamp, (int, float)) or isinstance(timestamp, bool):
+                    continue
+                try:
+                    event_date = datetime.fromtimestamp(timestamp, timezone.utc).replace(tzinfo=None)
+                except (ValueError, OverflowError, OSError):
+                    continue
+                if (event.get("id") and match.match_date is not None
+                        and event_date == to_naive_utc(match.match_date)
+                        and _teams_match(home_team, event_home) and _teams_match(away_team, event_away)):
+                    candidates.append(event)
+            # Sin fecha exacta/identidad única, conservar el enlace existente.
+            if len(candidates) == 1:
+                match.sofascore_event_id = candidates[0]["id"]
+                db.add(match)
+                updated += 1
 
         db.commit()
         logger.info(f"SofaScore event IDs updated: {updated}")

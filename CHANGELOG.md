@@ -7,10 +7,17 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 
 - Licencia MIT para el código y la documentación propios, con los materiales de terceros excluidos.
 - Se retira el PDF del calendario; se enlaza el original de la Liga MX.
-- Inventario de fuentes y derechos.
+- Inventario de fuentes y derechos, con una auditoría de permisos por proveedor.
 - Ejemplos con cURL, Python y JavaScript, y datos ficticios que se cargan sin internet.
 - Guías de inicio en español e inglés, catálogo completo de rutas y guía de operación.
 - Guía para contribuir, política de seguridad, código de conducta y plantillas.
+- El contacto de OpenAPI apunta al repositorio mantenido, sin publicar correo (#31).
+- OpenAPI ya no promete Apertura 2026: remite a `/season` para conocer el torneo vigente y los datos cargados (#33).
+- `recover.py` documenta Neon como base de datos, Render como servicio web y las precauciones antes de ejecutarlo (#38).
+- La fuente `demo` de `/sync` carga sus datos sin conectar con ningún proveedor (#32).
+- **Cambio de contrato:** las fechas UTC de metadatos, resúmenes, noticias, goleadores, momios y partidos 365Scores incluyen `Z`, también bajo `/v1` (#35).
+- SofaScore exige configurar `SOFASCORE_SEASON_IDS` por torneo UTC; sin esa configuración omite las consultas de temporada y conserva los identificadores guardados (#34).
+- Modo sintético opcional (`LIGAMX_DATA_MODE=synthetic`): todas las rutas responden con datos propios, sin internet; viene apagado (#39).
 
 ## 31 de diciembre de 2026
 

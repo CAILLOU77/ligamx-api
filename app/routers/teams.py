@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, case
 from datetime import datetime, timezone
 import re
+from typing import cast
 import unicodedata
 from app.database import get_db
 from app.dependencies import get_or_404, resolve_season_label, resolve_season_id, discipline_summary
@@ -135,7 +136,7 @@ def get_team_form(team_id: int, limit: int = Query(5, ge=1, le=20), db: Session 
         opponent = m.away_team if is_home else m.home_team
         results.append({
             "match_id": m.id,
-            "date": m.match_date,
+            "date": schemas.utc_isoformat(cast(datetime | None, m.match_date)),
             "home": is_home,
             "opponent": opponent.name if opponent else None,
             "score": f"{gf}-{ga}",
@@ -284,7 +285,7 @@ def get_team_profile(team_id: int, season: str = Query(None), db: Session = Depe
     def _brief(m):
         if not m:
             return None
-        return {"id": m.id, "date": m.match_date, "status": m.status,
+        return {"id": m.id, "date": schemas.utc_isoformat(cast(datetime | None, m.match_date)), "status": m.status,
                 "home": m.home_team.name if m.home_team else None,
                 "away": m.away_team.name if m.away_team else None,
                 "score": {"home": m.home_score, "away": m.away_score}}

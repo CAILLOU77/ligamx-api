@@ -126,6 +126,11 @@ class TopScorerResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+    @field_serializer("updated_at", when_used="json")
+    def serialize_updated_at(self, value: Optional[datetime]) -> Optional[str]:
+        return utc_isoformat(value)
+
+
 class NewsResponse(BaseModel):
     id: int
     title: str
@@ -136,6 +141,11 @@ class NewsResponse(BaseModel):
     published_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
+
+
+    @field_serializer("published_at", "created_at", when_used="json")
+    def serialize_dates(self, value: Optional[datetime]) -> Optional[str]:
+        return utc_isoformat(value)
 
 
 class MatchStatResponse(BaseModel):
@@ -249,3 +259,8 @@ class MatchOddsResponse(MatchOddsCreate):
     id: int
     captured_at: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
+
+
+    @field_serializer("match_date", "captured_at", when_used="json")
+    def serialize_dates(self, value: Optional[datetime]) -> Optional[str]:
+        return utc_isoformat(value)

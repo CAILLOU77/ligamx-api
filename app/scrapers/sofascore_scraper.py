@@ -1,10 +1,14 @@
 from app.scrapers.source_http import fetch
+import json
+import logging
+import os
+from app import season
 import requests
 from typing import Any
 import time
 
 TOURNAMENT_ID = 11621
-SEASON_ID = 96191  # Liga MX Apertura 2026
+logger = logging.getLogger(__name__)
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 
@@ -12,7 +16,25 @@ def _get(url):
     return fetch(url, source="sofascore", headers=HEADERS)
 
 
-def get_events(season_id=SEASON_ID):
+def configured_season_id():
+    """Sólo IDs proporcionados explícitamente para el torneo UTC vigente."""
+    label = season.current_season_name()
+    try:
+        mapping = json.loads(os.getenv("SOFASCORE_SEASON_IDS") or "{}")
+        value = mapping.get(label) if isinstance(mapping, dict) else None
+    except (ValueError, TypeError):
+        value = None
+    if type(value) is not int or value <= 0:
+        logger.info("fuente=sofascore resultado=omitido temporada=%s motivo=sin_id_configurado", label)
+        return None
+    return value
+
+
+def get_events(season_id=None):
+    if season_id is None:
+        season_id = configured_season_id()
+    if season_id is None:
+        return []
     events = []
     for round_num in range(1, 30):
         url = f"https://www.sofascore.com/api/v1/unique-tournament/{TOURNAMENT_ID}/season/{season_id}/events/round/{round_num}"
@@ -44,7 +66,7 @@ def get_lineups(event_id):
     return _get(url)
 
 
-def get_player_stats(season_id=SEASON_ID, limit=100):
+def get_player_stats(season_id=None, limit=100):
     events = get_events(season_id)
     stats: dict[str, Any] = {}
     seen: dict[str, Any] = {}
