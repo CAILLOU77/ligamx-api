@@ -1,4 +1,4 @@
-"""Medio original: rótulo animado de 1 s, no imágenes de un partido real.
+"""Medio original: clip de 1 s con rótulo, no imágenes de un partido real.
 
 Generado con FFmpeg: color 0x123546, 320x180, 10 fps, drawtext DEMO SINTETICO,
 libx264, yuv420p. Se distribuye embebido para no depender de un CDN o del binario.
