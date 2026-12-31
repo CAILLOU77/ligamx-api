@@ -1,69 +1,98 @@
-# Etapa 2 · Registro final
+# Etapa 2 · Registro de cierre
 
-Licencia, documentación bilingüe y colaboración. Punto de partida: `main` en
-`3b0cfdd89336fddf12668b60f8b5f85d4416f115`, 31 de diciembre de 2026, sin PR abiertos.
+Licencia, documentación bilingüe, colaboración, auditoría de proveedores y defectos. Punto de partida: `main` en
+`3b0cfdd89336fddf12668b60f8b5f85d4416f115`. Estado al 31 de diciembre de 2026.
 
-## Estado
+Lo que está en `main` se distingue aquí de lo que está **preparado, sin fusionar**. El detalle de cada PR en GitHub
+prevalece si cambia después de esta fecha.
 
-| Bloque | Estado | Evidencia verificable | Pendiente o decisión |
-|---|---|---|---|
-| Derechos y licencia | **parcial** | [#27](https://github.com/CAILLOU77/ligamx-api/pull/27), [FUENTES.md](../FUENTES.md) | Elegir licencia, titular y año. Decidir sobre el PDF. Permisos de proveedores |
-| Guías ES y EN | **verificado** | [#30](https://github.com/CAILLOU77/ligamx-api/pull/30), [README.md](../../README.md), [README.en.md](../../README.en.md) | — |
-| Ejemplos de consumo | **verificado** | [#28](https://github.com/CAILLOU77/ligamx-api/pull/28), [CONSUMO.md](../CONSUMO.md), [`test_ejemplos.py`](../../tests/test_ejemplos.py) | — |
-| Colaboración y seguridad | **parcial** | [#29](https://github.com/CAILLOU77/ligamx-api/pull/29) | Activar los reportes privados. Confirmar un contacto de conducta. Ver los formularios cuando estén en `main` |
-| Instalación, enlaces y CI | **verificado** | [Checks del #30](https://github.com/CAILLOU77/ligamx-api/pull/30/checks), que corresponden a su último commit | — |
+## Integrado en `main`
 
-La etapa no se cierra hasta resolver los dos bloques parciales.
+Autorizado por el titular y fusionado en este orden. Los checks de `main` pasaron después de cada integración.
 
-## Qué se ejecutó
-
-| Comprobación | Sistema | Resultado |
+| PR | Contenido | Commit en `main` |
 |---|---|---|
-| Recorrido del README desde un clon nuevo: migrar, cargar, arrancar, consultar y apagar | Debian 12, Python 3.12.16, FastAPI 0.170.9, SQLAlchemy 2.0.59, Node.js 22 | Correcto, con la red cortada después de instalar |
-| El mismo recorrido en CI ([`guia.yml`](../../.github/workflows/guia.yml)) | Ubuntu, macOS 26 (ARM) y Windows Server 2025 | Correcto en los tres |
-| Suite completa, Ruff y mypy | Debian 12 | 462 pruebas correctas y 33 omitidas por no tener PostgreSQL ni Redis; cobertura 81.44 % |
-| PostgreSQL 15, Redis 7 e imagen de Docker | CI | Correcto. Un intento del #29 falló porque GitHub no pudo conectar con Docker Hub |
-| Respuestas publicadas frente a la API | CI | Iguales |
-| Catálogo frente a `/openapi.json` | CI | 109 rutas en ambos |
-| Límite de peticiones | Debian 12 | 429 al superar 200 por minuto en una ruta, con `Retry-After` |
-| Enlaces externos | — | Responden, salvo `ligamx.net` (sin respuesta) y los términos de SofaScore (403) |
-| Vista en GitHub: guías, tablas, diagrama e imágenes | Chromium | Correcta |
+| [#27](https://github.com/CAILLOU77/ligamx-api/pull/27) | Inventario de fuentes y derechos | `b97f448` |
+| [#28](https://github.com/CAILLOU77/ligamx-api/pull/28) | Ejemplos en cURL, Python y JavaScript con datos ficticios | `7ece307` |
+| [#29](https://github.com/CAILLOU77/ligamx-api/pull/29) | Contribución, seguridad, conducta, plantillas y cambios | `bb41cb4` |
+| [#30](https://github.com/CAILLOU77/ligamx-api/pull/30) | Guías en español e inglés, catálogo y operación | `7dd5400` |
+| [#36](https://github.com/CAILLOU77/ligamx-api/pull/36) | Licencia MIT, `NOTICE.md`, metadatos de autoría y retiro del PDF | `23b811f` |
 
-## Qué solo se revisó
+Ninguno cambió `app/`, `alembic/`, `render.yaml` ni la sincronización.
 
-- Los términos de los proveedores, sin asesoría legal. Los de 365Scores, Scorebat y SofaScore no se pudieron leer.
-- Las instrucciones de Render, comparadas con `render.yaml`. No se tocó el servicio.
-- `recover.py`, `backfill.yml` y la sincronización real: se leyó su código, no se ejecutaron en esta etapa.
-- En Windows no se probó el ejemplo de cURL, que necesita Bash.
+## Preparado, sin fusionar
 
-## Contraste con la configuración
+Requieren autorización del titular: la sincronización programada ejecuta el código de `main` contra producción.
 
-La documentación anterior no coincidía con el código en estos puntos, ya corregidos:
+| PR | Contenido | Efecto al fusionar y desplegar |
+|---|---|---|
+| [#37](https://github.com/CAILLOU77/ligamx-api/pull/37) | [Auditoría de proveedores](../PROVEEDORES.md) y este registro | Ninguno, solo documentación |
+| [#31](https://github.com/CAILLOU77/ligamx-api/pull/31) | Enlace de contacto correcto en OpenAPI | Solo texto |
+| [#33](https://github.com/CAILLOU77/ligamx-api/pull/33) | Descripción sin «Apertura 2026» fija | Solo texto |
+| [#38](https://github.com/CAILLOU77/ligamx-api/pull/38) | Ayuda de `recover.py` y registro de los seis defectos | Solo documentación |
+| [#32](https://github.com/CAILLOU77/ligamx-api/pull/32) | `demo` sin conexiones externas | Solo la fuente `demo` |
+| [#35](https://github.com/CAILLOU77/ligamx-api/pull/35) | Fechas UTC con `Z` explícita | **Cambia el formato** de fechas que hoy salen sin `Z` |
+| [#34](https://github.com/CAILLOU77/ligamx-api/pull/34) | Temporada de SofaScore configurable | Sin `SOFASCORE_SEASON_IDS` **deja de consultar** eventos de temporada en SofaScore; conserva los identificadores guardados |
+| [#39](https://github.com/CAILLOU77/ligamx-api/pull/39) | Adaptadores configurables y modo sintético | Apagado por defecto; depende de #32 |
 
-- La sincronización corre cada 2 horas, no cada 6.
-- Render usa `$PORT` y la base está en Neon, no en Render.
-- El límite es por IP y por ruta, no global.
-- `demo` sí intenta conectar: 21 intentos a 5 proveedores con la red bloqueada.
-- Faltaban 13 rutas en el catálogo.
+## Pruebas ejecutadas
 
-El procedimiento de [instalación de la etapa 1](../etapa-1/instalacion.md) sigue vigente para PostgreSQL y Redis; sus evidencias no se modificaron.
+| Comprobación | Dónde | Resultado |
+|---|---|---|
+| Suite de `main` en `23b811f` | GitHub Actions | 472 correctas, 25 omitidas; cobertura **81.65 %** de líneas y ramas (mínimo 80 %) |
+| Pruebas de PostgreSQL de `main` | GitHub Actions | 38 correctas; incluyen las 25 omitidas arriba |
+| Ruff y mypy de `main` | GitHub Actions | Sin errores |
+| Guía rápida de `main` | Ubuntu, macOS y Windows | Correcta |
+| Los ocho PR preparados, combinados | Debian 12, PostgreSQL y Redis locales | 566 correctas, 0 omitidas; cobertura 84.66 %; Ruff y mypy sin errores |
+| Modo sintético con la red bloqueada por el sistema | Linux | 217 de 217 operaciones documentadas responden 200; 0 intentos de conexión |
+| `demo` con la red bloqueada | Linux | Antes, 21 intentos a 5 dominios; con #32, 0 |
 
-## Defectos encontrados, sin corregir
+La combinación tuvo un conflicto de texto en `app/routers/health.py`, entre #35 y #39. Se resolvió solo en la copia de
+prueba, conservando los dos cambios; hay que repetirlo al fusionar el segundo.
 
-Quedan fuera del alcance de esta etapa, que no cambia el comportamiento:
+El modo sintético completo no se probó en macOS ni Windows. No se probaron los proveedores reales con estos PR.
 
-- `/openapi.json` enlaza como contacto `BRUCEWAYNE0180/ligamx-api-`, que devuelve 404 (`app/main.py`).
-- La descripción de la API y de `pyproject.toml` dice «Apertura 2026» de forma fija.
-- `demo` promete datos de prueba, pero contacta a proveedores.
-- SofaScore usa un identificador fijo del Apertura 2026: no servirá para otros torneos aunque dejara de bloquear.
-- `/season` y `/sync/status` entregan fechas UTC sin la `Z` que sí llevan los partidos.
-- `scripts/recover.py` todavía explica que la base está en Render.
+La cobertura total no significa cobertura uniforme: ESPN (49 %), 365Scores (35 %) y `sync_service` (82 %) seguían
+por debajo del 90 % propuesto al cerrar la etapa 1.
 
-## Archivos
+## Permisos
 
-- **#27:** `docs/FUENTES.md`
-- **#28:** `docs/CONSUMO.md`, `examples/`, `tests/test_ejemplos.py`, `.github/workflows/guia.yml`
-- **#29:** `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`
-- **#30:** `README.md`, `README.en.md`, `CHANGELOG.md`, `docs/ENDPOINTS.md`, `docs/OPERACION.md`, `docs/ESTADO.md`, `docs/etapa-2/`, `tests/test_documentacion.py`
+**Comprobado**
 
-No se cambió `app/`, `alembic/`, `scripts/`, `render.yaml`, `Dockerfile` ni los workflows existentes. No se publicó ninguna versión.
+- GitHub reconoce la licencia MIT. Cubre el código y la documentación propios; los materiales de terceros quedan
+  excluidos en [NOTICE.md](../../NOTICE.md).
+- El titular declaró que las cuatro identidades del historial son suyas y que dirigió personalmente a los asistentes.
+- Los reportes privados de vulnerabilidades están activos.
+- El PDF del calendario ya no está en `main`; sigue en el historial de Git.
+- openfootball publica historial de Liga MX bajo CC0. No cubre los datos actuales.
+
+**Pendiente**
+
+- Ningún proveedor en uso tiene verificada una autorización completa para servir sus datos actuales a terceros. Los de
+  ESPN y 365Scores publican condiciones restrictivas. Detalle y evidencia: [auditoría](../PROVEEDORES.md).
+- No se contactó a ningún proveedor. La auditoría incluye una plantilla de solicitud.
+- Esta revisión es técnica, no asesoría legal.
+
+## Riesgos y pendientes
+
+- **Permisos de datos**, lo anterior: es el riesgo principal para presentar el proyecto como legítimo.
+- **Sincronización programada:** `sync.yml` está activa cada 2 horas, pero al 31 de diciembre, 23:00 UTC,
+  GitHub no había lanzado la ejecución de las 22:00. La última correcta fue manual y terminó a las 21:02 UTC.
+- **Contacto de conducta:** falta un correo profesional del titular. No se publicó ninguno.
+- **Fuentes que fallan desde GitHub Actions:** SofaScore, TheSportsDB y las noticias RSS. Se conservan los datos previos.
+- **Paquete de Python:** `pip install .` falla porque el proyecto tiene varias carpetas en la raíz. La instalación
+  documentada, con `requirements.txt`, funciona.
+- **Correo personal:** los commits anteriores a este cierre lo contienen en el historial público; el titular decidió no
+  reescribirlo.
+- **Revisión:** ninguna otra persona revisó estos cambios.
+
+## Uso de inteligencia artificial
+
+Viktor, un asistente de IA, preparó los cambios, las pruebas y los documentos de esta etapa. El titular definió el
+alcance y autorizó los merges. Las revisiones internas también las hizo IA. Kiro y GitHub Copilot se usaron antes, bajo
+la dirección del titular. Más detalle: [fuentes y derechos](../FUENTES.md#uso-de-asistentes-de-ia).
+
+## Fuera de esta etapa
+
+No se eliminó ninguna integración, no se modificó la configuración de producción, no se publicó ninguna versión y no se
+reescribió el historial. La etapa 3 y la candidatura no han comenzado.
