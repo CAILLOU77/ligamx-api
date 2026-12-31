@@ -198,3 +198,15 @@ No hay interfaz gráfica que capturar: la prueba Antes/Después es la ejecución
 base/head. No se declara la etapa 1 completa; Neon real, datos reales, conciliación
 histórica sin id, unicidad futura de temporadas y la integración de los seis PR
 quedan fuera de esta certificación aislada.
+
+## Corridas de más de 5 minutos (31-12-2026)
+
+La [segunda corrida de producción](https://github.com/CAILLOU77/ligamx-api/actions/runs/53035282512)
+guardó los datos, pero terminó en error a los 390 s con `SSL connection has been
+closed unexpectedly`: la conexión del lock pasó todo ese tiempo sin actividad. La
+causa inferida es el límite de 5 minutos de Neon para transacciones inactivas.
+
+Ahora un latido cada 60 s mantiene viva esa conexión. Si aun así se pierde, el
+sync ya confirmado no se marca como fallido; queda un aviso en el log y, desde ese
+momento, solo la concurrencia de GitHub Actions evita que se solape otra corrida.
+Las pruebas reproducen el corte en PostgreSQL con un límite de 1 s.
