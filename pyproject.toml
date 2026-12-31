@@ -35,6 +35,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==8.3.5",
+    "pytest-cov==7.1.0",
+    "coverage==7.18.1",
     "pytest-mock==3.14.0",
     "pytest-asyncio==0.25.3",
     "httpx==0.28.1",
@@ -78,16 +80,21 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "-q --tb=short -x"
+addopts = "-q --tb=short"
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
 
 [tool.coverage.run]
+branch = true
 source = ["app"]
 omit = ["tests/*", "scripts/*", "alembic/*"]
 
 [tool.coverage.report]
+# Mínimo global de la Etapa 1, con líneas + ramas.
+fail_under = 80
+precision = 2
+show_missing = true
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",

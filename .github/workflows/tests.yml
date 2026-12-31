@@ -21,8 +21,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      # Sin el binario, las pruebas de caché contra Redis real se omiten.
+      - name: Install Redis for cache tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq redis-server
+
       - name: Lint (ruff)
-        run: ruff check app/ tests/
+        run: ruff check .
 
       - name: Type check (mypy)
         run: mypy app/
@@ -32,5 +36,22 @@ jobs:
           DATABASE_URL: sqlite:///./ci.db
         run: alembic upgrade head
 
-      - name: Run tests
-        run: pytest -q
+      - name: Tests y cobertura global (mínimo 80%, líneas + ramas)
+        run: python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=xml
+
+      - name: Cobertura crítica medida (mínimo 90% por módulo)
+        run: |
+          set -e
+          for module in app/cache.py app/season.py app/dependencies.py app/scrapers/sync_all_stats.py app/scrapers/source_http.py; do
+            python -m coverage report --include="$module" --fail-under=90
+          done
+          # Por debajo del 90% propuesto; este piso evita que retroceda.
+          python -m coverage report --include="app/services/sync_service.py" --fail-under=80
+
+      - name: Conservar informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-python-3.12
+          path: coverage.xml
+          if-no-files-found: warn

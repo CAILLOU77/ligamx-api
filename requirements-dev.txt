@@ -2,6 +2,8 @@
 # pyproject ejecuten exactamente los mismos gates.
 -r requirements.txt
 pytest==8.3.5
+pytest-cov==7.1.0
+coverage==7.18.1
 httpx==0.28.1
 ruff==0.15.21
 mypy==1.14.1
