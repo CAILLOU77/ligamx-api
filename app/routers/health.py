@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app import models, cache
+from app import models, cache, schemas
 from app.season import current_tournament, to_naive_utc
 from app.dependencies import latest_season
 from app.metrics import metrics
@@ -18,7 +18,7 @@ def read_root():
 
 @router.get("/health")
 def health_check():
-    return {"status": "ok", "timestamp": datetime.now()}
+    return {"status": "ok", "timestamp": schemas.utc_isoformat(datetime.now(timezone.utc))}
 
 
 @router.get("/health/ready")
@@ -79,7 +79,7 @@ def season_info(db: Session = Depends(get_db)):
         "loaded_season": season.name if season else None,
         "loaded_season_type": season.tournament_type if season else None,
         "has_started": started,
-        "first_match_date": first_date,
+        "first_match_date": schemas.utc_isoformat(first_date),
         "total_matches": total_matches,
         "finished_matches": finished,
     }

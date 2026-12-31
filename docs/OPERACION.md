@@ -66,8 +66,8 @@ También puedes usar la API en marcha:
 curl -X POST "http://127.0.0.1:8000/sync?source=espn" -H "X-API-Key: $SYNC_API_KEY"
 ```
 
-`source` acepta `espn` (recomendada), `365scores` y `demo`. `demo` carga cuatro equipos de muestra, pero **también intenta conectar con
-los proveedores opcionales**.
+`source` acepta `espn` (recomendada), `365scores` y `demo`. `demo` carga cuatro equipos de muestra sin conectar
+con ningún proveedor.
 
 En producción, [`sync.yml`](../.github/workflows/sync.yml) sincroniza **cada 2 horas** desde GitHub Actions con el código de `main` y
 el secreto `DATABASE_URL`. GitHub puede desactivar un workflow programado si el repositorio pasa mucho tiempo sin actividad: vigila

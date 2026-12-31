@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timezone
+from typing import cast
 from fastapi import APIRouter, Depends, Query, HTTPException, Request
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -9,7 +10,7 @@ from app.dependencies import verify_api_key
 from app.rate_limit import limiter, SYNC_LIMIT
 from app.season import to_naive_utc
 from app.services.sync_service import run_sync_with_log, run_backfill_with_log
-from app import models
+from app import models, schemas
 
 router = APIRouter()
 
@@ -111,7 +112,7 @@ def sync_status(db: Session = Depends(get_db)):
             "matches": log.matches,
             "detail": log.detail,
             "duration_seconds": round(log.duration_seconds, 1) if log.duration_seconds else None,
-            "finished_at": log.finished_at,
+            "finished_at": schemas.utc_isoformat(log.finished_at),
         }
 
     age_seconds = None
@@ -162,9 +163,9 @@ def sync_status(db: Session = Depends(get_db)):
             "is_stale": is_stale,
             "stale_after_hours": stale_after_hours,
             "data_age_hours": age_hours,
-            "last_successful_sync_at": last_success.finished_at if last_success else None,
+            "last_successful_sync_at": schemas.utc_isoformat(cast(datetime | None, last_success.finished_at)) if last_success else None,
             "message": message,
         },
         "data_counts": data_counts,
-        "newest_match_date": newest_match,
+        "newest_match_date": schemas.utc_isoformat(newest_match),
     }

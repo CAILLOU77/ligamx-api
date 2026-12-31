@@ -89,9 +89,9 @@ def _sync_log_outcome(result):
     return status, ("stale_sources=" + ",".join(sorted(set(sources))))[:500] if sources else "ok"
 
 
-def _invalidate_sync_cache():
+def _invalidate_sync_cache(*, local_only=False):
     try:
-        clear_cache()
+        clear_cache(local_only=True) if local_only else clear_cache()
     except Exception:
         # La escritura deportiva ya está confirmada; Redis no debe convertirla
         # en un fallo ni volcar detalles de conexión en el log.
@@ -1015,6 +1015,20 @@ def run_sync(db, source: str = "espn"):
         logger.error(f"Sync fallo durante la escritura, rollback aplicado. Los datos previos se conservan: {type(e).__name__}")
         raise
 
+    # Demo es una fuente local completa, no una base para enriquecer con datos
+    # reales. Salir ANTES de cualquier proveedor evita conexiones aun cuando
+    # los enriquecimientos capturen sus errores y el sync parezca exitoso.
+    if source == "demo":
+        return {
+            "stadiums": len(raw_stadiums),
+            "teams": len(raw_teams),
+            "players": db.query(models.Player).count(),
+            "matches": db.query(models.Match).filter(models.Match.season_id == sn.id).count(),
+            "season": season_label,
+            "data_status": "current",
+            "stale_sources": [],
+        }
+
     # -------- FASE 3: ENRICH (aislado, no critico) --------
     # Escudos, fundacion y capacidad via TheSportsDB (cruce por idESPN)
     observe("extras:assets", lambda: _enrich_team_assets(db))
@@ -1167,7 +1181,7 @@ def run_sync_with_log(db, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
-    _invalidate_sync_cache()
+    _invalidate_sync_cache(local_only=source == "demo")
     return result
 
 
@@ -1269,5 +1283,5 @@ def run_backfill_with_log(db, year: int, tournament: str, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
-    _invalidate_sync_cache()
+    _invalidate_sync_cache(local_only=source == "demo")
     return result

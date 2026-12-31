@@ -130,7 +130,7 @@ Consultar un proveedor no te da derecho a republicar sus datos. Antes de publica
 - ESPN no publica la jornada: `week_number` es aproximado cuando hay jornada doble.
 - La tabla de goleo incluye los goles de Liguilla.
 - Una lista vacía es normal en una base nueva o al empezar un torneo.
-- La fuente `demo` de `/sync` intenta conectar con proveedores. Para trabajar sin internet usa `examples/cargar_datos.py`.
+- La fuente `demo` de `/sync` no usa internet, pero solo trae cuatro equipos. Para una carga ficticia más útil usa `examples/cargar_datos.py`.
 
 ## Pruebas
 
@@ -173,8 +173,11 @@ python -m pytest -q tests/test_season.py -k offset
 - [Política de seguridad](SECURITY.md): no publiques una vulnerabilidad en un issue
 - [Historial de cambios](CHANGELOG.md) y [estado del proyecto](docs/ESTADO.md)
 
-**Licencia:** pendiente de confirmar por el titular. Mientras no exista un archivo `LICENSE`, no hay un permiso general para
-reutilizar el código. Consulta las [opciones y los materiales de terceros](docs/FUENTES.md).
+**Licencia:** [MIT](LICENSE), solo para el código y la documentación propios. Los datos deportivos, imágenes, escudos, marcas y
+materiales de terceros [quedan fuera](NOTICE.md); consulta sus [condiciones](docs/FUENTES.md).
+
+**Asistentes de IA:** parte del código y la documentación se hizo con Kiro, GitHub Copilot y Viktor.
+[Alcance y revisión](docs/FUENTES.md#uso-de-asistentes-de-ia).
 
 Creado por [Brandon Farid Leon Espinoza](https://github.com/CAILLOU77) · [Portafolio](https://caillou77.github.io/CAILLOU77/#proyectos) ·
 [Bot que consume esta API](https://github.com/CAILLOU77/survivor-ligamx-bot)
