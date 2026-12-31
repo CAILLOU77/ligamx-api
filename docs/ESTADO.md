@@ -16,10 +16,6 @@
 Estado observado en la sincronización del 31 de diciembre de 2026 desde GitHub Actions. Puede cambiar sin aviso.
 Derechos y condiciones: [FUENTES.md](FUENTES.md).
 
-El estado técnico no acredita permiso de reutilización. Ver la
-[auditoría de proveedores por endpoint](PROVEEDORES.md) para consulta,
-almacenamiento, redistribución, evidencias y alternativas.
-
 | Fuente | Uso | Estado |
 |--------|-----|--------|
 | **ESPN** | Equipos, jugadores, estadios, partidos, tabla, stats, eventos, alineaciones | ✅ Principal; respondió |
