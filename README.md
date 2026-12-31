@@ -11,7 +11,13 @@ estadísticas, alineaciones, eventos en vivo, noticias y más.
 
 ## Control de fechas: de hora local a UTC
 
-Una hora con desfase UTC−6, como las 12:00 del 1 de julio, debe convertirse en las 18:00 UTC del mismo día. [La prueba de temporada](tests/test_season.py) comprueba también que se conserven las fechas sin zona y los valores `None`.
+Al convertir la hora de un partido a UTC puede cambiar la fecha. Las [pruebas de temporada](tests/test_season.py) comprueban ambos sentidos del cambio de año, además de las fechas sin zona y los valores `None`.
+
+| Hora recibida con desplazamiento fijo | Hora UTC esperada |
+| --- | --- |
+| 1 jul 2026, 12:00 (UTC−06:00) | 1 jul 2026, 18:00 |
+| 31 dic 2026, 22:30 (UTC−06:00) | 1 ene 2027, 04:30 |
+| 1 ene 2027, 01:15 (UTC+05:30) | 31 dic 2026, 19:45 |
 
 ```sh
 python -m pytest -q tests/test_season.py -k offset

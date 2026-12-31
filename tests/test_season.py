@@ -39,6 +39,16 @@ def test_to_naive_utc_convierte_offset_a_utc():
     assert to_naive_utc(local) == datetime(2026, 7, 1, 18, 0)
 
 
+def test_to_naive_utc_offset_cambia_de_anio():
+    local = datetime(2026, 12, 31, 22, 30, tzinfo=timezone(timedelta(hours=-6)))
+    assert to_naive_utc(local) == datetime(2027, 1, 1, 4, 30)
+
+
+def test_to_naive_utc_offset_retrocede_al_dia_anterior():
+    local = datetime(2027, 1, 1, 1, 15, tzinfo=timezone(timedelta(hours=5, minutes=30)))
+    assert to_naive_utc(local) == datetime(2026, 12, 31, 19, 45)
+
+
 def test_to_naive_utc():
     aware = datetime(2026, 7, 1, 18, 0, tzinfo=timezone.utc)
     n = to_naive_utc(aware)
