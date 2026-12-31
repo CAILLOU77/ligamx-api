@@ -130,7 +130,7 @@ Consultar un proveedor no te da derecho a republicar sus datos. Antes de publica
 - ESPN no publica la jornada: `week_number` es aproximado cuando hay jornada doble.
 - La tabla de goleo incluye los goles de Liguilla.
 - Una lista vacía es normal en una base nueva o al empezar un torneo.
-- La fuente `demo` de `/sync` intenta conectar con proveedores. Para trabajar sin internet usa `examples/cargar_datos.py`.
+- La fuente `demo` de `/sync` no usa internet, pero solo trae cuatro equipos. Para una carga ficticia más útil usa `examples/cargar_datos.py`.
 
 ## Pruebas
 

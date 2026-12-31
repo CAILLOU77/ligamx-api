@@ -119,7 +119,7 @@ def cached(ttl: int) -> Callable:
     return decorator
 
 
-def clear_cache():
+def clear_cache(*, local_only=False):
     """Invalida el proceso actual y Redis; no propaga errores del backend.
 
     Invocar después del commit, nunca antes. Una caída de Redis impide garantizar
@@ -129,7 +129,7 @@ def clear_cache():
     with _lock:
         _generation += 1
         _store.clear()
-        if _redis is not None:
+        if _redis is not None and not local_only:
             try:
                 for key in _redis.scan_iter(_PREFIX + "*"):
                     _redis.delete(key)
