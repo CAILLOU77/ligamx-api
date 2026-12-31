@@ -1,0 +1,53 @@
+name: Integridad de sync (PostgreSQL)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: sync_test
+          POSTGRES_PASSWORD: sync_test
+          POSTGRES_DB: sync_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sync_test -d sync_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql://sync_test:sync_test@localhost:5432/sync_test
+      RUN_SCHEDULER: "false"
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias de pruebas
+        run: python -m pip install -r requirements-dev.txt pytest-cov
+      - name: Probar migraciones, rollback, identidad y concurrencia reales
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_sync_integrity_postgres.py tests/test_sync_logging_integrity.py \
+            --cov=app.services.sync_service --cov-branch --cov-report=term-missing \
+            --cov-report=xml:coverage-postgres.xml 2>&1 | tee postgres-tests.log
+      - name: Conservar evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integridad-postgres
+          path: |
+            postgres-tests.log
+            coverage-postgres.xml

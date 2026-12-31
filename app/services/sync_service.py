@@ -1,19 +1,71 @@
 from datetime import datetime, timedelta, timezone
+from functools import wraps
 import logging
 import os
 import re
 import time
 from typing import List, Dict, Any
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+from app.cache import clear_cache
 from app.scrapers.factory import get_scraper
 from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
 from app.scrapers.news_scraper import fetch_news
 from app.scrapers.sync_all_stats import sync_all_stats
 from app.scrapers.sofascore_scraper import get_events as get_sofascore_events
 from app.scrapers import extras_scraper
-from app.season import current_tournament, tournament_from_matches
+from app.season import current_tournament, tournament_from_matches, to_naive_utc
 from app import models
 
 logger = logging.getLogger(__name__)
+
+
+# Una única llave para sync y backfill, sin depender de proceso ni de Actions.
+_SYNC_LOCK_KEY = 714264219835201
+
+
+def _serialized_sync(operation):
+    """Exclusión PostgreSQL durante FETCH/WRITE/ENRICH, incluidos sus commits.
+
+    El lock vive en una transacción de una conexión SEPARADA: un lock de sesión
+    no es seguro con poolers transaccionales y un lock en db se soltaría en el
+    primer commit. El contendiente falla sin escribir datos deportivos; puede
+    reintentarse cuando termine la corrida activa. SQLite conserva su contrato.
+    """
+    @wraps(operation)
+    def guarded(db, *args, **kwargs):
+        bind = db.get_bind()
+        if bind.dialect.name != "postgresql":
+            return operation(db, *args, **kwargs)
+        engine = bind.engine if isinstance(bind, Connection) else bind
+        with engine.connect() as guard, guard.begin():
+            acquired = guard.execute(
+                text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": _SYNC_LOCK_KEY}
+            ).scalar_one()
+            if not acquired:
+                raise RuntimeError("Hay otra sincronización en curso; reintente al finalizar")
+            return operation(db, *args, **kwargs)
+    return guarded
+
+
+def _sync_log_outcome(result):
+    # Los resultados antiguos/backfill no incluyen estos campos: siguen siendo
+    # success/ok. Solo nombres de fuente, nunca URLs, se guardan en detail.
+    sources = [
+        value for value in result.get("stale_sources", [])
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]+", value)
+    ]
+    status = "partial" if result.get("data_status") == "stale" else "success"
+    return status, ("stale_sources=" + ",".join(sorted(set(sources))))[:500] if sources else "ok"
+
+
+def _invalidate_sync_cache():
+    try:
+        clear_cache()
+    except Exception:
+        # La escritura deportiva ya está confirmada; Redis no debe convertirla
+        # en un fallo ni volcar detalles de conexión en el log.
+        logger.warning("No se pudo invalidar la caché después del sync confirmado")
 
 KNOWN_WEEK_OVERRIDES = {
     "401877045": 1,
@@ -550,6 +602,7 @@ def _write_season_data(
     tournament,
     year,
     source="espn",
+    preserve_existing_season=False,
 ):
     """Escribe los datos de UNA temporada de forma NO destructiva para las demas:
       - estadios/equipos/jugadores -> upsert (se actualizan, no se borran),
@@ -580,7 +633,21 @@ def _write_season_data(
     existing_by_eid = {}
     if incoming_eids:
         existing_by_eid = {match.espn_event_id: match for match in db.query(models.Match).filter(models.Match.espn_event_id.in_(incoming_eids)).all()}
-    existing_by_fixture = {(match.home_team_id, match.away_team_id, match.match_date): match for match in existing_for_season}
+    def fixture_round_key(home, away, week, stage, round_name):
+        # Sin id oficial, solo la misma jornada/fase permite reconocer un
+        # aplazamiento. Nunca se adivina usando únicamente los dos equipos.
+        if not week and not round_name:
+            return None
+        return home, away, week, stage or None, round_name or None
+
+    existing_by_fixture: dict[Any, list[Any]] = {}
+    existing_by_round: dict[Any, list[Any]] = {}
+    for existing in existing_for_season:
+        key = (existing.home_team_id, existing.away_team_id, to_naive_utc(existing.match_date))
+        existing_by_fixture.setdefault(key, []).append(existing)
+        key = fixture_round_key(existing.home_team_id, existing.away_team_id, existing.week_number, existing.stage_name, existing.round_name)
+        if key is not None:
+            existing_by_round.setdefault(key, []).append(existing)
 
     db.query(models.Standing).filter(models.Standing.season_id == sn.id).delete(synchronize_session=False)
     for model in (models.MatchStat, models.PlayerStat, models.TopScorer):
@@ -596,7 +663,10 @@ def _write_season_data(
 
         raw_eid = raw_match.get("event_id")
         eid = str(raw_eid) if is_espn and raw_eid is not None else None
-        identity_key = ("espn", eid) if eid is not None else ("fixture", hid, aid, raw_match.get("match_date"))
+        match_date = to_naive_utc(raw_match.get("match_date"))
+        fixture_key = (hid, aid, match_date)
+        round_key = fixture_round_key(hid, aid, raw_match.get("week"), raw_match.get("stage_name"), raw_match.get("round_name"))
+        identity_key = ("espn", eid) if eid is not None else ("fixture", *fixture_key)
         if identity_key in seen_keys:
             logger.warning("Partido duplicado en el payload de sync: %s", identity_key)
             continue
@@ -604,16 +674,32 @@ def _write_season_data(
 
         match = existing_by_eid.get(eid) if eid is not None else None
         if match is None:
-            match = existing_by_fixture.get((hid, aid, raw_match.get("match_date")))
+            candidates = existing_by_fixture.get(fixture_key, [])
+            if not candidates and round_key is not None:
+                candidates = existing_by_round.get(round_key, [])
+            if len(candidates) > 1:
+                raise ValueError("Identidad de partido ambigua; se requiere un identificador oficial")
+            match = candidates[0] if candidates else None
+            if match is not None and eid is not None and match.espn_event_id not in (None, eid):
+                raise ValueError("Conflicto de identidad ESPN: no se sustituye un identificador conocido")
+            if match is None and round_key is None and any(
+                old.home_team_id == hid and old.away_team_id == aid for old in existing_for_season
+            ):
+                raise ValueError("Identidad de partido ambigua sin id oficial ni jornada/fase")
         if match is None:
             match = models.Match()
             db.add(match)
+            existing_for_season.append(match)
 
-        match.season_id = sn.id
+        if preserve_existing_season and match.season_id is not None and match.season_id != sn.id:
+            logger.warning("Se conserva la temporada del partido ESPN %s pese a su nueva fecha", eid)
+        else:
+            # Un backfill explícito sí puede corregir la asignación del torneo.
+            match.season_id = sn.id
         match.home_team_id = hid
         match.away_team_id = aid
         match.stadium_id = team_stadium.get(hid)
-        match.match_date = raw_match.get("match_date")
+        match.match_date = match_date
         match.home_score = raw_match.get("home_score")
         match.away_score = raw_match.get("away_score")
         match.status = raw_match.get("status", "scheduled")
@@ -625,6 +711,14 @@ def _write_season_data(
             match.external_event_id = eid
 
         db.flush()
+        if eid is not None:
+            existing_by_eid[eid] = match
+        # Se actualizan también los índices del lote: dos filas del mismo
+        # partido con fechas distintas no pueden crear identidades nuevas.
+        if match not in existing_by_fixture.setdefault(fixture_key, []):
+            existing_by_fixture[fixture_key].append(match)
+        if round_key is not None and match not in existing_by_round.setdefault(round_key, []):
+            existing_by_round[round_key].append(match)
         match_objs.append((match, raw_match))
 
     # No se eliminan ausentes: los scrapers agregan varias ventanas/endpoints y
@@ -651,6 +745,7 @@ def _write_season_data(
     return sn, tmap, team_stadium, match_objs, season_label
 
 
+@_serialized_sync
 def run_sync(db, source: str = "espn"):
     """Ejecuta la sincronizacion completa de datos.
 
@@ -708,6 +803,7 @@ def run_sync(db, source: str = "espn"):
             tournament=tournament,
             year=current_year,
             source=source,
+            preserve_existing_season=True,
         )
         db.commit()
     except Exception as e:
@@ -849,12 +945,13 @@ def run_sync_with_log(db, source: str = "espn"):
         except Exception:
             db.rollback()
         raise
+    status, detail = _sync_log_outcome(result)
     try:
         db.add(
             models.SyncLog(
                 source=source,
-                status="success",
-                detail="ok",
+                status=status,
+                detail=detail,
                 season=result.get("season"),
                 teams=result.get("teams"),
                 players=result.get("players"),
@@ -866,9 +963,11 @@ def run_sync_with_log(db, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
+    _invalidate_sync_cache()
     return result
 
 
+@_serialized_sync
 def run_backfill(db, year: int, tournament: str, source: str = "espn"):
     """Carga (backfill) una temporada PASADA concreta sin tocar las demas.
 
@@ -949,12 +1048,13 @@ def run_backfill_with_log(db, year: int, tournament: str, source: str = "espn"):
         except Exception:
             db.rollback()
         raise
+    status, detail = _sync_log_outcome(result)
     try:
         db.add(
             models.SyncLog(
                 source=f"backfill:{source}",
-                status="success",
-                detail="ok",
+                status=status,
+                detail=detail,
                 season=result.get("season"),
                 teams=result.get("teams"),
                 matches=result.get("matches"),
@@ -965,4 +1065,5 @@ def run_backfill_with_log(db, year: int, tournament: str, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
+    _invalidate_sync_cache()
     return result
