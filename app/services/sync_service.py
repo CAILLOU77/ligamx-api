@@ -89,9 +89,9 @@ def _sync_log_outcome(result):
     return status, ("stale_sources=" + ",".join(sorted(set(sources))))[:500] if sources else "ok"
 
 
-def _invalidate_sync_cache():
+def _invalidate_sync_cache(*, local_only=False):
     try:
-        clear_cache()
+        clear_cache(local_only=True) if local_only else clear_cache()
     except Exception:
         # La escritura deportiva ya está confirmada; Redis no debe convertirla
         # en un fallo ni volcar detalles de conexión en el log.
@@ -1167,7 +1167,7 @@ def run_sync_with_log(db, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
-    _invalidate_sync_cache()
+    _invalidate_sync_cache(local_only=source == "demo")
     return result
 
 
@@ -1269,5 +1269,5 @@ def run_backfill_with_log(db, year: int, tournament: str, source: str = "espn"):
         db.commit()
     except Exception:
         db.rollback()
-    _invalidate_sync_cache()
+    _invalidate_sync_cache(local_only=source == "demo")
     return result
