@@ -71,6 +71,7 @@ def table(db):
 def test_partidos_se_piden_por_mes_y_no_por_rango(monkeypatch, tournament, months):
     urls = []
     scraper = ESPNRequestsScraper()
+    scraper._teams = [{"id": 1, "name": "Uno"}]
     monkeypatch.setattr("app.scrapers.espn_requests_scraper.time.sleep", lambda _: None)
     monkeypatch.setattr(scraper, "_get_json", lambda url, *a, **k: urls.append(url) or {"events": []})
     assert scraper.get_matches(season_id=2026, tournament=tournament) == []
