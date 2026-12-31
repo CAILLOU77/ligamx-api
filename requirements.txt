@@ -21,3 +21,6 @@ slowapi>=0.1.9
 
 # --- Cache compartido opcional (si se define REDIS_URL) ---
 redis>=5.0.0
+
+# Recursos locales para Swagger UI sin CDN en modo sintético.
+swagger-ui-bundle==1.1.0

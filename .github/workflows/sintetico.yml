@@ -1,0 +1,24 @@
+name: Modo sintético sin red
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sin-red:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias antes del corte
+        run: python -m pip install -r requirements-dev.txt
+      - name: Arrancar, cargar SQLite y recorrer todo OpenAPI sin IPv4 ni IPv6
+        run: python scripts/probar_sin_red.py --kernel --output prueba-sin-red.json
+      - name: Conservar prueba por ruta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-sin-red
+          path: prueba-sin-red.json

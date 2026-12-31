@@ -1,6 +1,6 @@
 """Endpoints complementarios: highlights en video y assets de equipos."""
 from fastapi import APIRouter
-from app.scrapers import extras_scraper
+from app.providers import extras_scraper
 from app.cache import cached
 
 router = APIRouter(prefix="/extras", tags=["extras"])

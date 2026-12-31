@@ -28,20 +28,29 @@ logging.basicConfig(
 )
 access_logger = logging.getLogger("ligamx.access")
 
-# En desarrollo (SQLite) creamos las tablas automaticamente para arrancar sin
-# pasos extra. En produccion (PostgreSQL) el esquema lo gestiona Alembic
-# (`alembic upgrade head`), que SI maneja cambios de columnas/migraciones.
-if engine.dialect.name == "sqlite":
-    Base.metadata.create_all(bind=engine)
+from app.providers.config import synthetic_mode
 
-# Red de seguridad para TABLAS NUEVAS: si el deploy no corre `alembic upgrade head`
-# (p. ej. Start Command sin migracion), garantizamos que las tablas que aun no
-# existan se creen. `create_all` con checkfirst NO altera ni borra tablas
-# existentes (los cambios de COLUMNAS los sigue gestionando Alembic). Idempotente.
-try:
-    Base.metadata.create_all(bind=engine)
-except Exception:  # pragma: no cover - nunca debe impedir el arranque
-    logging.getLogger("ligamx").warning("create_all de respaldo fallo (se ignora)", exc_info=True)
+if synthetic_mode():
+    # Verificar propiedad ANTES de create_all o de cualquier escritura.
+    from app.database import SessionLocal
+    from app.providers.storage import load_synthetic
+    with SessionLocal() as _synthetic_db:
+        load_synthetic(_synthetic_db)
+else:
+    # En desarrollo (SQLite) creamos las tablas automaticamente para arrancar sin
+    # pasos extra. En produccion (PostgreSQL) el esquema lo gestiona Alembic
+    # (`alembic upgrade head`), que SI maneja cambios de columnas/migraciones.
+    if engine.dialect.name == "sqlite":
+        Base.metadata.create_all(bind=engine)
+
+    # Red de seguridad para TABLAS NUEVAS: si el deploy no corre `alembic upgrade head`
+    # (p. ej. Start Command sin migracion), garantizamos que las tablas que aun no
+    # existan se creen. `create_all` con checkfirst NO altera ni borra tablas
+    # existentes (los cambios de COLUMNAS los sigue gestionando Alembic). Idempotente.
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception:  # pragma: no cover - nunca debe impedir el arranque
+        logging.getLogger("ligamx").warning("create_all de respaldo fallo (se ignora)", exc_info=True)
 
 scheduler = BackgroundScheduler()
 
@@ -70,6 +79,8 @@ app = FastAPI(
         "Liguilla, noticias, marcadores en vivo (SSE), comparador y predictor.\n\n"
         "Todas las rutas existen en la raíz (`/...`) y bajo `/v1/...`."
     ),
+    docs_url=None if synthetic_mode() else "/docs",
+    redoc_url=None if synthetic_mode() else "/redoc",
     openapi_tags=[
         {"name": "365scores", "description": "Datos en vivo y avanzados (xG, alineaciones, heatmaps, porteros, noticias)."},
         {"name": "meta", "description": "Versión, métricas y salud de la API."},
@@ -108,6 +119,9 @@ async def observability(request, call_next):
 async def security_headers(request, call_next):
     """Cabeceras de seguridad basicas para una API publica."""
     response = await call_next(request)
+    if synthetic_mode():
+        response.headers["X-Data-Source"] = "synthetic"
+        response.headers["X-Synthetic-Dataset"] = "liga-imaginaria-v1"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -157,3 +171,25 @@ def api_version():
         "current": "v1",
         "note": "Las rutas estan disponibles en la raiz (/...) y bajo /v1 (/v1/...).",
     }
+
+
+if synthetic_mode():
+    from fastapi.openapi.docs import get_swagger_ui_html
+    from fastapi.responses import RedirectResponse
+    from fastapi.staticfiles import StaticFiles
+    from swagger_ui_bundle import swagger_ui_path
+
+    app.description += ("\n\nMODO SINTÉTICO: todos los datos son propios, ficticios y deterministas. "
+                        "Ninguna ruta de proveedor devuelve datos de ese proveedor en este modo.")
+    app.mount("/_synthetic/swagger", StaticFiles(directory=swagger_ui_path), name="synthetic-swagger")
+
+    @app.get("/docs", include_in_schema=False)
+    def synthetic_docs():
+        return get_swagger_ui_html(openapi_url="/openapi.json", title="API — datos sintéticos",
+            swagger_js_url="/_synthetic/swagger/swagger-ui-bundle.js",
+            swagger_css_url="/_synthetic/swagger/swagger-ui.css", swagger_favicon_url="data:,",
+            swagger_ui_parameters={"validatorUrl": None})
+
+    @app.get("/redoc", include_in_schema=False)
+    def synthetic_redoc():
+        return RedirectResponse("/docs")

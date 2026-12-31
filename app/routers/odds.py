@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -26,6 +26,13 @@ def guardar_odds(
     la idea es acumular momios jornada a jornada para poder backtestear luego la
     mezcla modelo+mercado con datos reales.
     """
+    from app.providers.storage import verify_synthetic_write
+    verify_synthetic_write(db)
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        from app.providers.dataset import CLUBS
+        if any(item.source != "synthetic" or item.home_team not in CLUBS or item.away_team not in CLUBS for item in payload):
+            raise HTTPException(status_code=422, detail="Modo sintético: use clubes del escenario y source=synthetic")
     filas = []
     for item in payload:
         filas.append(models.MatchOdds(

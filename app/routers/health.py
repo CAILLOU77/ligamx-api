@@ -18,7 +18,11 @@ def read_root():
 
 @router.get("/health")
 def health_check():
-    return {"status": "ok", "timestamp": datetime.now()}
+    result: dict = {"status": "ok", "timestamp": datetime.now()}
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        result.update(data_source="synthetic", dataset="liga-imaginaria-v1", fictional=True)
+    return result
 
 
 @router.get("/health/ready")

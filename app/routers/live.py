@@ -15,7 +15,7 @@ import time
 from fastapi import APIRouter, Request, Query
 from fastapi.responses import StreamingResponse
 
-from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
+from app.providers import ESPNRequestsScraper
 from app.cache import cached
 
 router = APIRouter()

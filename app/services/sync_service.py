@@ -13,10 +13,10 @@ from app.cache import clear_cache
 from app.scrapers.factory import get_scraper
 from app.scrapers.source_http import InvalidSourceData
 from app.scrapers.espn_requests_scraper import ESPNRequestsScraper
-from app.scrapers.news_scraper import fetch_news
+from app.providers import fetch_news
 from app.scrapers.sync_all_stats import sync_all_stats
-from app.scrapers.sofascore_scraper import get_events as get_sofascore_events
-from app.scrapers import extras_scraper
+from app.providers import get_sofascore_events
+from app.providers import extras_scraper
 from app.season import current_tournament, tournament_from_matches, to_naive_utc
 from app import models
 
@@ -49,6 +49,9 @@ def _serialized_sync(operation):
     @wraps(operation)
     def guarded(db, *args, **kwargs):
         bind = db.get_bind()
+        from app.providers.config import synthetic_mode
+        if synthetic_mode() and bind.dialect.name != "sqlite":
+            raise ValueError("El modo synthetic solo admite SQLite local")
         if bind.dialect.name != "postgresql":
             return operation(db, *args, **kwargs)
         engine = bind.engine if isinstance(bind, Connection) else bind
@@ -362,7 +365,7 @@ def _sync_365_match_details(db, season, season_id=None):
     Empareja los partidos por nombres de equipo + fecha. Best-effort y aislado:
     un fallo no invalida el resto del sync."""
     try:
-        from app.scrapers.scores365_scraper import Scores365Scraper
+        from app.providers import Scores365Scraper
 
         scraper = Scores365Scraper()
         games = [g for g in scraper.get_matches() if g.get("status") == "finished"]
@@ -886,6 +889,11 @@ def run_sync(db, source: str = "espn"):
       3. ENRICH: stats avanzados, SofaScore y noticias se ejecutan de forma
          aislada; un fallo en estas etapas NO invalida el sync principal.
     """
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        from app.providers.storage import load_synthetic
+        result = load_synthetic(db)
+        return {**result, "matches": db.query(models.Match).filter(models.Match.season_id == 2).count()}
     logger.info(f"Iniciando sincronizacion desde {source}")
     scraper = get_scraper(source)
     stale_sources = []
@@ -1061,7 +1069,7 @@ def run_sync(db, source: str = "espn"):
             stale_sources.append("rss:news")
         # 365Scores: feed propio de Liga MX (con imagen)
         try:
-            from app.scrapers.scores365_scraper import Scores365Scraper
+            from app.providers import Scores365Scraper
 
             def _parse_365_date(v):
                 if not v:
@@ -1130,10 +1138,16 @@ def run_sync(db, source: str = "espn"):
 def run_sync_with_log(db, source: str = "espn"):
     """Ejecuta run_sync y registra el resultado (exito o error) en sync_logs.
     Devuelve el resultado del sync; relanza la excepcion si falla."""
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        source = "synthetic"
     started = datetime.now(timezone.utc)
     try:
         result = run_sync(db, source)
     except Exception as e:
+        if synthetic_mode():
+            # Ni siquiera un log de error debe escribir en una BD ajena.
+            raise
         try:
             db.rollback()
             db.add(
@@ -1182,6 +1196,17 @@ def run_backfill(db, year: int, tournament: str, source: str = "espn"):
 
     No enriquece con 365Scores/noticias (esos datos solo existen para lo reciente).
     """
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        if year != 2099 or tournament not in ("Apertura", "Clausura"):
+            raise ValueError("El escenario propio solo contiene Clausura 2099 y Apertura 2099")
+        from app.providers.storage import load_synthetic
+        result = load_synthetic(db)
+        sn = db.query(models.Season).filter_by(name=f"{tournament} {year}").one()
+        query = db.query(models.Match).filter_by(season_id=sn.id)
+        return {**result, "season": sn.name, "matches": query.count(),
+                "finished_matches": query.filter_by(status="finished").count(),
+                "standings_rows": db.query(models.Standing).filter_by(season_id=sn.id).count()}
     if tournament not in ("Apertura", "Clausura"):
         raise ValueError("tournament debe ser 'Apertura' o 'Clausura'")
     logger.info(f"Backfill de {tournament} {year} desde {source}")
@@ -1233,10 +1258,16 @@ def run_backfill(db, year: int, tournament: str, source: str = "espn"):
 
 def run_backfill_with_log(db, year: int, tournament: str, source: str = "espn"):
     """Ejecuta run_backfill y registra el resultado en sync_logs."""
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        source = "synthetic"
     started = datetime.now(timezone.utc)
     try:
         result = run_backfill(db, year, tournament, source)
     except Exception as e:
+        if synthetic_mode():
+            # Ni siquiera un log de error debe escribir en una BD ajena.
+            raise
         try:
             db.rollback()
             db.add(

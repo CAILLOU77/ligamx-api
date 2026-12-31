@@ -16,6 +16,9 @@ router = APIRouter()
 @router.post("/sync")
 @limiter.limit(SYNC_LIMIT)
 def sync_data(request: Request, source: str = "espn", db: Session = Depends(get_db), api_key: str = Depends(verify_api_key)):
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        source = "synthetic"
     result = run_sync_with_log(db, source)
     return {"message": "Datos sincronizados", "source": source, "result": result}
 
@@ -53,6 +56,8 @@ def sync_player_identity(
     """Reconstruye el mapa de identidad ESPN<->365Scores (rellena
     players.external_365_id) emparejando por nombre+equipo. Respeta los enlaces
     manuales existentes salvo que force=True. Idempotente."""
+    from app.providers.storage import verify_synthetic_write
+    verify_synthetic_write(db)
     from app.services.player_identity import build_player_identity_map
     result = build_player_identity_map(db, season, force=force)
     return {"message": "Mapa de identidad reconstruido", "result": result}
@@ -70,9 +75,16 @@ def link_player_365(
     """Enlaza MANUALMENTE un jugador (ESPN) con su id de 365Scores. Util para los
     pocos casos que el cruce automatico no resuelve (apodos sin tokens en comun).
     El enlace manual se respeta en futuras reconstrucciones del mapa."""
+    from app.providers.storage import verify_synthetic_write
+    verify_synthetic_write(db)
     player = db.query(models.Player).filter(models.Player.id == player_id).first()
     if not player:
         raise HTTPException(status_code=404, detail="Jugador no encontrado")
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        from app.providers.dataset import build_dataset
+        if external_365_id not in {p["id"] for p in build_dataset()["players"]}:
+            raise HTTPException(status_code=422, detail="El enlace solo admite ids del escenario ficticio")
     player.external_365_id = external_365_id  # type: ignore[assignment]
     db.add(player)
     db.commit()

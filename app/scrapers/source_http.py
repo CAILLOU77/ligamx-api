@@ -37,6 +37,9 @@ def fetch(url, *, source, headers=None, params=None, retries=3, json=True) -> An
     Retry-After mayor a 60 s: aborta sin reintentar antes de lo solicitado.
     Errores permanentes 4xx y datos inválidos no se reintentan.
     """
+    from app.providers.config import synthetic_mode
+    if synthetic_mode():
+        raise RuntimeError("Transporte externo deshabilitado en modo synthetic")
     attempts = max(1, min(int(retries), MAX_ATTEMPTS))
     started = time.monotonic()
     for attempt in range(attempts):
