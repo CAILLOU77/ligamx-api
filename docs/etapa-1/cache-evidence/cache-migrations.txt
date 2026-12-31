@@ -1,0 +1,16 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 83844ed514f6, esquema inicial liga mx
+INFO  [alembic.runtime.migration] Running upgrade 83844ed514f6 -> ac39f9d9b2c2, agrega tabla sync_logs
+INFO  [alembic.runtime.migration] Running upgrade ac39f9d9b2c2 -> 806ef25d4654, agrega external_event_id a matches
+INFO  [alembic.runtime.migration] Running upgrade 806ef25d4654 -> b1c2d3e4f5a6, amplia match_stats y elimina la tabla muerta weeks
+INFO  [alembic.runtime.migration] Running upgrade b1c2d3e4f5a6 -> c2d3e4f5a6b7, agrega referee a matches
+INFO  [alembic.runtime.migration] Running upgrade c2d3e4f5a6b7 -> d3e4f5a6b7c8, agrega tabla player_match_stats
+INFO  [alembic.runtime.migration] Running upgrade d3e4f5a6b7c8 -> e4f5a6b7c8d9, agrega image_url a news
+INFO  [alembic.runtime.migration] Running upgrade e4f5a6b7c8d9 -> f5a6b7c8d9e0, agrega external_365_id a players
+INFO  [alembic.runtime.migration] Running upgrade f5a6b7c8d9e0 -> a6b7c8d9e0f1, agrega bio (flag_url, height, weight) a players
+INFO  [alembic.runtime.migration] Running upgrade a6b7c8d9e0f1 -> b7c8d9e0f1a2, agrega stage_name y round_name a matches
+INFO  [alembic.runtime.migration] Running upgrade b7c8d9e0f1a2 -> c8d9e0f1a2b3, agrega tabla match_odds (histórico de momios)
+INFO  [alembic.runtime.migration] Running upgrade c8d9e0f1a2b3 -> d9e0f1a2b3c4, agrega identificador estable y unico de ESPN a partidos
+🧬 Migraciones: base vacia -> alembic upgrade head
+✅ Migraciones OK
