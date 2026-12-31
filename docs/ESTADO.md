@@ -2,22 +2,26 @@
 
 > Documento único de estado. Reemplaza a los antiguos `handoff_1..5.md`
 > (estaban desactualizados: mencionaban Playwright/Flashscore y SofaScore como
-> "funcionando", cosas que ya no aplican). Para el catálogo de endpoints y la
-> guía de uso, ver el `README.md`.
+> "funcionando", cosas que ya no aplican). Para empezar, ver el
+> [README](../README.md); para las rutas, [ENDPOINTS.md](ENDPOINTS.md).
 
 ## Stack
-- Python 3.11 · FastAPI + Uvicorn · SQLAlchemy 2.x · Pydantic v2
-- SQLite en local / PostgreSQL en Render
-- Migraciones con **Alembic** (`alembic upgrade head` corre en el arranque de Render y antes del sync)
+- Python 3.12 · FastAPI + Uvicorn · SQLAlchemy 2.x · Pydantic v2
+- SQLite en local / PostgreSQL en producción. La API se aloja en Render y la base en Neon
+- Migraciones con **Alembic** (`python scripts/migrate.py` corre en el arranque de Render y antes del sync)
 - APScheduler opcional (`RUN_SCHEDULER`), normalmente apagado: el sync lo dispara GitHub Actions
 
-## Fuentes de datos (vigentes)
+## Fuentes de datos
+
+Estado observado en la sincronización del 31 de diciembre de 2026 desde GitHub Actions. Puede cambiar sin aviso.
+Derechos y condiciones: [FUENTES.md](FUENTES.md).
+
 | Fuente | Uso | Estado |
 |--------|-----|--------|
-| **ESPN** | Equipos, jugadores, estadios, partidos, tabla, stats, eventos, alineaciones | ✅ Principal |
-| **365Scores** | Fixtures en vivo, tabla, alineaciones, eventos, ficha (sede/árbitro) | ✅ No bloqueado |
-| **TheSportsDB** | Fundación, capacidad de estadios, escudos, highlights, calendario | ✅ Enriquecimiento |
-| **RSS (Google News / ESPN)** | Noticias en español (`feedparser`) | ✅ |
+| **ESPN** | Equipos, jugadores, estadios, partidos, tabla, stats, eventos, alineaciones | ✅ Principal; respondió |
+| **365Scores** | Fixtures en vivo, tabla, alineaciones, eventos, ficha (sede/árbitro) | ⚠️ Respondió incompleto |
+| **TheSportsDB** | Fundación, capacidad de estadios, escudos, highlights, calendario | ⚠️ No respondió; se conservan los datos previos |
+| **RSS (Google News / ESPN)** | Noticias en español (`feedparser`) | ⚠️ ESPN Deportes 403 y Google Noticias 503 |
 | **SofaScore** | Detalle de partidos (best-effort) | ⚠️ Bloqueado por Cloudflare desde el server |
 
 > Nota: la antigua dependencia de **Playwright/Chromium** para noticias de
@@ -25,7 +29,7 @@
 
 ## Arquitectura del sync (FETCH → WRITE → ENRICH)
 1. **FETCH**: descarga todo a memoria. Si una fuente crítica falla, **aborta sin tocar la BD**.
-2. **WRITE**: borrado + inserción en una sola transacción (rollback ante error).
+2. **WRITE**: actualización en una sola transacción (rollback ante error). No borra otras temporadas.
 3. **ENRICH** (aislado, no crítico): assets de TheSportsDB, stats avanzados,
    IDs de SofaScore, eventos/alineaciones por partido y noticias.
 
@@ -67,7 +71,7 @@ detectado en los datos no coincide con el esperado.
 - [x] **Backfill de temporadas pasadas**: `POST /sync/backfill?year=&tournament=`
       carga un torneo pasado (ESPN da los partidos por rango de fechas) y
       reconstruye su tabla desde los resultados. No destructivo.
-- [ ] Histórico multi-temporada consultable por endpoint.
+- [x] Histórico multi-temporada consultable por endpoint (`?season=` y `/seasons`).
 - [x] Persistir las stats por jugador del partido en BD (`player_match_stats`),
       con agregados de temporada (`/players/{id}/season-stats`), historial
       (`/players/{id}/match-stats`) y tabla de líderes (`/players/season-leaders`).
