@@ -59,16 +59,127 @@ Los identificadores pertenecen a los datos de prueba. En una instalación real, 
 
 ---
 
-## 🚀 Puesta en marcha local
+## 🚀 Instalación limpia (Python 3.12, PostgreSQL 15 y Redis 7)
+
+Requisitos: Git, Python **3.12** con `venv`, y Docker para
+los servicios locales. Los comandos siguientes son para Bash (Linux/macOS);
+en Windows usa WSL2. Ejecútalos desde la raíz del clon. No necesitas claves
+ni bases de producción y no se consultan fuentes deportivas en las pruebas.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # ajusta tus variables
-uvicorn app.main:app --reload
+git clone https://github.com/CAILLOU77/ligamx-api.git
+cd ligamx-api
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
 ```
 
-Documentación interactiva (Swagger): **http://localhost:8000/docs**
+Arranca servicios **locales desechables**, con puertos ligados solo a localhost:
+
+```bash
+docker run -d --name ligamx-postgres -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=ligamx -e POSTGRES_PASSWORD=ligamx-local \
+  -e POSTGRES_DB=ligamx postgres:15
+docker run -d --name ligamx-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+until docker exec ligamx-postgres pg_isready -U ligamx -d ligamx; do sleep 1; done
+docker exec ligamx-redis redis-cli ping   # PONG
+```
+
+En `.env`, cambia **solo** estas dos líneas para usar esos servicios:
+
+```dotenv
+DATABASE_URL=postgresql://ligamx:ligamx-local@localhost:5432/ligamx
+REDIS_URL=redis://localhost:6379/0
+```
+
+`RUN_SCHEDULER=false` evita sincronizaciones automáticas. `migrate.py` y la app
+leen `.env`; una variable ya exportada en la terminal tiene prioridad.
+Migra **antes** de arrancar; repetir el comando debe ser seguro:
+
+```bash
+python scripts/migrate.py
+python scripts/migrate.py
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+En otra terminal:
+
+```bash
+curl --fail http://127.0.0.1:8000/health
+curl --fail http://127.0.0.1:8000/health/ready
+curl --fail http://127.0.0.1:8000/teams
+curl --fail http://127.0.0.1:8000/matches
+curl --fail http://127.0.0.1:8000/players
+curl --fail http://127.0.0.1:8000/standings
+```
+
+Esperado: HTTP 200, salud con `status: "ok"`, readiness con `ready: true`
+y `checks.database`/`checks.redis` igual a `"ok"`; las cuatro listas estarán
+vacías (`[]`) hasta cargar datos. También existen bajo `/v1`. Swagger y los
+esquemas de respuesta están en **http://127.0.0.1:8000/docs** y `/openapi.json`.
+Detén Uvicorn con Ctrl+C y repite el arranque para comprobar persistencia.
+
+Para una prueba rápida sin servicios: conserva el `.env.example` original
+(SQLite y `REDIS_URL` vacío), ejecuta `python scripts/migrate.py` y Uvicorn.
+Readiness indicará Redis `"disabled"`. Esta variante no sustituye la
+verificación PostgreSQL/Redis.
+
+### Verificación reproducible y CI (sin fuentes externas)
+
+```bash
+ruff check .
+mypy app/
+python -m pip install pytest-cov  # hasta que requirements-dev lo incluya
+python -m pytest --cov=app --cov-branch --cov-report=term-missing
+# La URL es SOLO de la base local desechable; se crean/borran esquemas aislados.
+INSTALL_DATABASE_URL=postgresql://ligamx:ligamx-local@localhost:5432/ligamx \
+INSTALL_REDIS_URL=redis://localhost:6379/0 \
+  python -m pytest tests/test_installation.py
+```
+
+El último comando prueba base vacía, actualización desde la revisión
+`c8d9e0f1a2b3` con datos fixture conservados, repetición de migraciones, bases
+sin versión y dos arranques HTTP reales. Sin `INSTALL_DATABASE_URL` prueba
+SQLite solamente; sin `INSTALL_REDIS_URL` no certifica Redis. El workflow
+`.github/workflows/instalacion.yml` instala desde cero con Python 3.12,
+PostgreSQL 15 y Redis 7 y reproduce ese mismo comando sin secretos.
+Las pruebas con datos y contratos de respuesta están además en
+`tests/test_endpoints.py` y `tests/test_api.py` (fixtures, no datos reales).
+
+### Contenedor de la API (opcional)
+
+```bash
+git archive HEAD | docker build -t ligamx-api -
+# Variante SQLite sin servicios; usa una clave local, nunca una de producción:
+docker run --rm --name ligamx-api -p 127.0.0.1:8000:8000 \
+  -e RUN_SCHEDULER=false -e REDIS_URL= \
+  -e DATABASE_URL=sqlite:////app/data/ligamx.db \
+  -e SYNC_API_KEY=solo-local ligamx-api
+```
+
+El contenedor migra antes de ejecutar Uvicorn, falla si la migración falla y
+usa Python estándar para el healthcheck (no requiere `curl` en la imagen).
+Sin un volumen los datos son desechables. No copies `.env` ni entornos
+virtuales al contexto de Docker: usa un contexto limpio con los archivos
+versionados (`git archive HEAD | docker build -t ligamx-api -`).
+
+### Resolución de errores
+
+- **Conexión rechazada**: revisa `docker ps`, `pg_isready`, `redis-cli ping`
+  y que `DATABASE_URL`/`REDIS_URL` apunten a localhost, no a producción.
+- **Puerto o nombre ocupado**: usa otros puertos y actualiza `.env`; para
+  reanudar contenedores ya creados: `docker start ligamx-postgres ligamx-redis`.
+- **Variable inesperada**: `unset DATABASE_URL REDIS_URL` antes de leer `.env`.
+  Alembic directo no lee `.env`; usa `python scripts/migrate.py`.
+- **Base sin versión y esquema distinto**: el script se detiene sin modificar
+  tablas. Haz backup, identifica la revisión real con `alembic history` y
+  revisa/restaura el sello antes de migrar. No ejecutes `stamp head` a ciegas:
+  `create_all` no añade columnas ni restricciones a tablas existentes.
+- **Listas vacías**: es correcto para una base nueva; no hace falta sync para
+  instalar o probar. No ejecutes los comandos de carga siguientes en CI.
+- Al terminar la prueba local puedes parar los servicios con
+  `docker stop ligamx-postgres ligamx-redis`. No borres bases con datos valiosos.
 
 ### Cargar datos
 
@@ -101,27 +212,27 @@ Fuentes válidas para `source`: `espn` (recomendada), `365scores`, `demo` (datos
 
 ## 🧬 Migraciones de base de datos (Alembic)
 
-El esquema de la base de datos se gestiona con **Alembic**.
+El esquema se gestiona con Alembic. El punto de entrada recomendado es:
 
 ```bash
-# Aplicar todas las migraciones (crea/actualiza tablas)
-alembic upgrade head
-
-# Tras cambiar los modelos en app/models.py, generar una migración nueva
+python scripts/migrate.py
+# Desarrollo de cambios de esquema (requiere DATABASE_URL exportada):
 alembic revision --autogenerate -m "describe el cambio"
 ```
 
-- En **desarrollo con SQLite**, la app crea las tablas automáticamente al
-  arrancar (no necesitas correr Alembic).
-- En **producción con PostgreSQL**, el esquema lo maneja Alembic. El despliegue
-  en Render y el workflow de sincronización ejecutan **`python scripts/migrate.py`**
-  (migración *self-healing*) antes de arrancar/sincronizar. Esto resuelve el
-  *drift* de esquema y, sobre todo, el caso en que la base free queda con las
-  tablas creadas pero **sin el sello de versión de Alembic** (que hacía fallar a
-  `alembic upgrade head` con *"relation already exists"* y rompía el auto-sync).
+- Base vacía: aplica `upgrade head`.
+- Base versionada: aplica únicamente las migraciones pendientes.
+- Base sin versión: solo permite `stamp head` si Alembic no detecta diferencias
+  de tablas, columnas, tipos, índices o restricciones respecto a los modelos.
+  Si hay diferencias se detiene sin crear tablas ni cambiar datos. Esta
+  comparación no certifica equivalencia completa (p. ej. triggers/defaults);
+  una base histórica sin sello requiere revisión humana y backup.
+- `create_all` no sustituye migraciones de columnas. Para un arranque
+  reproducible, migra también SQLite antes de abrir la app.
 
-  > 🔧 En Render, deja el **Start Command** como:
-  > `python scripts/migrate.py && uvicorn app.main:app --host 0.0.0.0 --port 10000`
+El comando de Render documentado en `render.yaml` sigue siendo
+`python scripts/migrate.py && uvicorn app.main:app --host 0.0.0.0 --port 10000`.
+Este bloque no cambia la configuración del servicio en producción.
 
 ---
 
@@ -144,9 +255,9 @@ El script **no necesita `SYNC_API_KEY`** (llama al sync internamente). Al termin
 imprime temporada, equipos, jugadores y partidos cargados. Verifica con
 `GET /sync/status` y `GET /standings`.
 
-> 💡 También puedes recrear los datos sin el script: deja el *Start Command* de
-> Render como `alembic upgrade head && uvicorn app.main:app ...` y luego haz un
-> `POST /sync` con tu `X-API-Key`. El script es el atajo de un solo paso.
+> Para recuperación real, haz backup y revisa primero el destino. Mantén el
+> comando de migración definido en `render.yaml`; no cambies el servicio vivo
+> como parte de las pruebas locales.
 
 ---
 
@@ -338,7 +449,7 @@ Recuerda definir `SYNC_API_KEY` en el dashboard (no se versiona en el repo).
 
 ```
 buildCommand: pip install -r requirements.txt
-startCommand: uvicorn app.main:app --host 0.0.0.0 --port 10000
+startCommand: python scripts/migrate.py && uvicorn app.main:app --host 0.0.0.0 --port 10000
 ```
 
 ---
