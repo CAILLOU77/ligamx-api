@@ -11,39 +11,50 @@ encontramos un permiso que cubra ese uso.
 
 | Qué | ¿Se puede reutilizar? |
 |---|---|
-| Código propio | **Pendiente.** Falta el archivo `LICENSE`; ver [opciones](#licencia-del-código) |
-| Datos ficticios de `examples/` y `tests/` | Como el código, cuando tenga licencia |
+| Código y documentación propios | Sí, con [licencia MIT](../LICENSE) y este [alcance](../NOTICE.md) |
+| Datos ficticios de `examples/` y `tests/` | Sí, con la misma licencia |
 | Dependencias de Python | Sí, cada una con su licencia |
 | Datos, noticias, fotos y escudos de terceros | **No** los cubre la licencia del código |
-| Calendario oficial en PDF | **Permiso pendiente.** Se propone sustituirlo por un enlace |
+| Calendario oficial en PDF | **No.** Se retiró y se enlaza el [original](#calendario-oficial) |
 
 ## Material dentro del repositorio
 
 | Material | Origen | Condiciones | Estado |
 |---|---|---|---|
-| `app/`, `scripts/`, `tests/`, `alembic/`, documentación | Propio. Historial: 110 commits del titular, con los nombres Brandon Leon, Brandon Farid Leon Espinoza, BRUCEWAYNE0180 y CAILLOU77; 54 de Kiro Agent y 2 de Copilot | Sin `LICENSE`. `pyproject.toml` ya declara MIT, sin texto que lo respalde | Pendiente: el titular confirma que los cuatro nombres son suyos y que puede licenciar lo generado con asistentes |
+| `app/`, `scripts/`, `tests/`, `alembic/`, documentación | Propio. Historial: 110 commits del titular, con los nombres Brandon Leon, Brandon Farid Leon Espinoza, BRUCEWAYNE0180 y CAILLOU77; 54 de Kiro Agent y 2 de Copilot | [MIT](../LICENSE) | El titular confirmó el 31 de diciembre de 2026 que los cuatro nombres son suyos y que dirigió y revisó el trabajo de Kiro y Copilot. Ver [asistentes](#uso-de-asistentes-de-ia) |
 | `portada.svg` | Creada para el proyecto en el PR [#13](https://github.com/CAILLOU77/ligamx-api/pull/13); no incluye escudos ni imágenes externas | Como el código | Revisado |
-| `calendario-liga-mx-torneo-apertura-2026.pdf` | Documento de la Liga MX creado el 9 de junio de 2026, según sus metadatos. Se subió en el commit `8fd07d6` | El PDF no trae licencia. El pie de [ligamx.net](https://ligamx.net/) dice «Prohibida la reproducción total o parcial», según la copia de un buscador: el sitio no respondió desde nuestro entorno | **Permiso pendiente** |
 | `docs/etapa-1/cache-evidence/` | Mediciones propias con datos sintéticos | Como el código | Revisado |
 | Nombres de equipos, estadios y jugadores en el código y en `demo` | Hechos públicos | Las marcas pertenecen a sus titulares | Revisado |
 
-El código no lee el PDF. **Propuesta:** retirarlo y enlazar [ligamx.net](https://ligamx.net/). No se retiró en
-esta etapa porque es decisión del titular. Borrarlo de `main` no lo elimina del historial de Git.
+### Calendario oficial
+
+El repositorio ya no incluye el PDF. La Liga MX lo anunció el 9 de junio de 2026 desde
+[su cuenta verificada en X](https://x.com/LigaBBVAMX/status/2064526630467338490), y el archivo original sigue disponible:
+[calendario del Apertura 2026 (PDF)](https://d1ezr1jf3kzw59.cloudfront.net/docs/publicaciones/ligamx/2026-2027/1/calendario-liga-mx-torneo-apertura-2026.pdf).
+
+El 31 de diciembre de 2026 los dos enlaces respondieron HTTP 200 y el PDF era idéntico a la copia retirada (mismo SHA-256).
+`ligamx.net` no respondió desde nuestro entorno. Que ese servidor sea de la Liga MX es una deducción: por su ruta
+(`publicaciones/ligamx`) y porque [TUDN](https://www.tudn.com/futbol/liga-mx/liga-mx-revela-calendario-apertura-2026) lo
+enlaza como calendario completo.
+
+No encontramos permiso para redistribuirlo. Sigue en versiones anteriores del historial
+de Git, que no se reescribió; la licencia MIT no lo cubre.
 
 ## Proveedores externos
 
 *Consulta* es pedir el dato; *almacenamiento*, guardarlo en la base; *redistribución*, servirlo por la API.
-Ningún proveedor de esta tabla dio un permiso específico a este proyecto.
+Ningún proveedor de esta tabla dio un permiso específico a este proyecto. Detalle por endpoint, citas y
+alternativas: [auditoría de proveedores](PROVEEDORES.md).
 
 | Proveedor | Consulta | Almacenamiento | Redistribución | Condiciones encontradas | Permiso |
 |---|---|---|---|---|---|
-| **ESPN** (`site.api.espn.com`, `sports.core.api.espn.com`) | Fuente principal de la sincronización y del vivo | Equipos, plantillas, partidos, tabla, estadísticas y **direcciones** de escudos, fotos y banderas | Sí | [Términos de Disney](https://disneytermsofuse.com/english/) (EE. UU., 24 may 2024): uso «personal, noncommercial» y sin acceso automatizado ni extracción para bases de datos | **Pendiente, riesgo alto.** Falta confirmar qué versión aplica a estas direcciones y a México |
-| **365Scores** (`webws.365scores.com`) | Detalle de partidos, vivo y noticias | Alineaciones, estadísticas por jugador, árbitro y noticias | Sí | La [página de términos](https://www.365scores.com/pages/terms) no mostró texto legible sin navegador | **Pendiente** |
-| **TheSportsDB** | Enriquecimiento, videos y calendario. Usa la clave pública de pruebas `3` | Año de fundación y capacidad de estadios | Sí, incluidas direcciones de imágenes | [Términos](https://www.thesportsdb.com/docs_terms_of_use.php) (14 dic 2026): permiten copiar, modificar y guardar datos de la API. El plan gratuito es para desarrollo y pruebas. Cada imagen tiene su propia licencia y los logotipos no se pueden modificar | **Parcial.** Datos permitidos con esos límites; imágenes pendientes una por una |
-| **SofaScore** | Endpoints de mejor esfuerzo; responde 403 | Solo el identificador de cada partido, si responde | Sí, si respondiera | Su [ayuda oficial](https://sofascore.helpscoutdocs.com/article/129-sports-data-api-availability) dice que no puede ofrecer sus datos por API. Los [términos](https://www.sofascore.com/terms-and-conditions) respondieron 403; copias de terceros citan una prohibición de extraer datos | **Pendiente, riesgo alto** |
+| **ESPN** (`site.api.espn.com`, `sports.core.api.espn.com`) | Fuente principal de la sincronización y del vivo | Equipos, plantillas, partidos, tabla, estadísticas y **direcciones** de escudos, fotos y banderas | Sí | [Términos de Disney para Latinoamérica](https://disneytermsofuse.com/spanish-latin-american/) (mayo 2024): incluyen a ESPN, limitan el uso a personal y no comercial, y prohíben extraer datos o crear bases sin autorización escrita. ESPN México enlaza a la [versión de EE. UU.](https://disneytermsofuse.com/english/), con límites similares | **Pendiente, riesgo alto.** Ninguna versión nombra estas direcciones; falta confirmar cuál aplica |
+| **365Scores** (`webws.365scores.com`) | Detalle de partidos, vivo y noticias | Alineaciones, estadísticas por jugador, árbitro y noticias | Sí | [Términos](https://www.365scores.com/pages/terms) (7 dic 2026): prohíben prestar servicios a terceros con su contenido y el uso no personal | **Pendiente, riesgo alto.** No se encontró un permiso para esta dirección |
+| **TheSportsDB** | Enriquecimiento, videos y calendario. Usa la clave de pruebas `3`; la documentación actual anuncia `123` | Año de fundación, capacidad de estadios y dirección del escudo | Sí, incluidas direcciones de imágenes | [Términos](https://www.thesportsdb.com/docs_terms_of_use.php) (14 dic 2026): permiten copiar, modificar y guardar datos de la API. El plan gratuito es para desarrollo y pruebas. Cada imagen tiene su propia licencia y los logotipos no se pueden modificar | **Parcial.** Guardar datos está permitido con esos límites. Pendientes: usar la clave de pruebas en producción, servir los datos por una API pública y cada imagen |
+| **SofaScore** | Endpoints de mejor esfuerzo; responde 403 | Solo el identificador de cada partido, si responde | Sí, si respondiera | Su [ayuda oficial](https://sofascore.helpscoutdocs.com/article/129-sports-data-api-availability) dice que no puede ofrecer sus datos por API. Los [términos](https://www.sofascore.com/terms-and-conditions) piden una verificación humana y no se leyeron | **Pendiente, riesgo alto** |
 | **Google Noticias** (RSS) | Titulares de los últimos días | Título, enlace, medio, fecha y hasta 500 caracteres de resumen | Sí, en `/news` | El propio feed limita su uso a un lector personal y no comercial y prohíbe cualquier otro | **Pendiente, riesgo alto** |
-| **ESPN Deportes** (RSS) | Titulares | Igual que Google Noticias | Sí, en `/news` | No se encontraron condiciones propias del feed; pueden aplicar las de Disney | **Pendiente** |
-| **Scorebat** | Respaldo de videos | No | Sí, enlaces | Los [términos](https://www.scorebat.com/terms/) no mostraron texto legible sin navegador | **Pendiente** |
+| **ESPN Deportes** (RSS) | Titulares | Igual que Google Noticias | Sí, en `/news` | Las [condiciones RSS de ESPN.com](https://www.espn.com/espn/news/story/_/id/3437834) permiten mostrar el feed sin modificarlo y con enlace; no se confirmó que cubran el de México | **Pendiente** para guardar y redistribuir |
+| **Scorebat** | Respaldo de videos | No | Sí, enlaces | Los [términos](https://www.scorebat.com/terms/) piden una verificación humana y no se leyeron | **Pendiente** |
 | **Google Maps** | No se consulta: solo se construye un enlace | No | Enlace | — | No aplica |
 
 La API no guarda archivos de imagen ni de video, solo sus direcciones. Eso no concede permiso para mostrarlos.
@@ -75,20 +86,31 @@ la de `psycopg2-binary`.
 
 ## Licencia del código
 
-**Decisión pendiente del titular.** No se añadió `LICENSE`. Sin él, publicar el código permite verlo, pero
-no concede un permiso general para reutilizarlo.
+[MIT](../LICENSE), titular Brandon Farid Leon Espinoza, 2026. Permite usar, modificar, distribuir y vender el código si se
+conserva el aviso. [NOTICE.md](../NOTICE.md) dice qué queda fuera.
 
-| Opción | Permite | Exige | Conviene si |
-|---|---|---|---|
-| **MIT** (recomendada) | Usar, modificar y vender, también en proyectos cerrados | Conservar el aviso | Buscas la reutilización más amplia y sencilla |
-| Apache 2.0 | Lo mismo, con concesión expresa de patentes | Conservar avisos e indicar cambios | Esperas aportes de empresas |
-| AGPL 3.0 | Usar y modificar | Publicar los cambios, también si solo se ofrece como servicio | Quieres que las mejoras sigan abiertas |
+### Revisión de código de terceros
 
-MIT coincide con lo que `pyproject.toml` ya declara y con las dependencias actuales. Para añadirla falta confirmar:
+Antes de publicarla se comprobó, el 31 de diciembre de 2026:
 
-1. **Titular:** se propone `Brandon Farid Leon Espinoza`, el nombre del perfil de GitHub.
-2. **Año:** se propone `2026`; el primer commit es del 29 de junio de 2026.
-3. **Alcance:** solo código y documentación propios. Los datos y materiales de terceros quedan fuera.
+| Comprobación | Resultado |
+|---|---|
+| [ScanCode](https://github.com/aboutcode-org/scancode-toolkit) 33.0.0 sobre los 154 archivos | Ningún aviso de copyright ni licencia ajena; solo la mención a MIT de `pyproject.toml` y las de este documento |
+| Avisos y referencias de copia en el historial de texto | Solo en `espn_page.html`, una página de ESPN que se borró y **no** cubre esta licencia |
+| Comparación por secuencias de 25 elementos con cinco paquetes afines (`scraperfc`, `lanusstats`, `soccerdata`, `sportsdataverse`, `espn-api`) y diez archivos públicos que usan las mismas fuentes | Coinciden unas 27 líneas sueltas: direcciones de ESPN, lectura de sus campos y expresiones comunes. No se encontró una función copiada |
+| Búsqueda de fragmentos distintivos en GitHub | No aparecieron copias en otros repositorios |
 
-Al aprobarla se añade el texto íntegro y se corrige en `pyproject.toml` el autor, hoy
-`BRUCEWAYNE0180`, para que coincida.
+Estas pruebas reducen el riesgo, pero no demuestran que no exista una coincidencia. Si reconoces código tuyo, abre un issue.
+
+### Uso de asistentes de IA
+
+El titular dirigió el proyecto y usó asistentes de programación. Según el historial, hasta esta fecha:
+
+| Asistente | Rastro en Git | Condiciones oficiales sobre lo generado |
+|---|---|---|
+| Kiro (AWS) | 54 commits de «Kiro Agent» | [Condiciones de AWS](https://aws.amazon.com/service-terms/), 50.1 y 50.2: Kiro es un servicio de IA y «The output that you generate using AI Services is Your Content» |
+| GitHub Copilot | 2 commits de «Copilot» | [Condiciones de GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), J.2: «GitHub does not claim ownership of your Input or Output» |
+| Viktor | Commits de las etapas 1 y 2, con autoría de la cuenta del titular; 13 llevan «Co-authored-by: Viktor» | [Condiciones de Viktor](https://viktor.com/legal/general-terms), 9.2: el cliente conserva los derechos sobre sus datos; la 6.2 incluye los resultados entre esos datos |
+
+GitHub advierte en la misma cláusula que el resultado puede parecerse a código de terceros; por eso se hizo la revisión
+anterior. La protección legal de lo generado con IA varía según el país: la licencia concede los derechos que el titular tenga.

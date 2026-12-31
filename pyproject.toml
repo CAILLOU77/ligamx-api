@@ -1,12 +1,12 @@
 [project]
 name = "ligamx-api"
 version = "1.0.0"
-description = "API REST de la Liga MX (Apertura 2026) con datos de múltiples fuentes públicas (ESPN, 365Scores, TheSportsDB, Google News). Incluye: equipos, jugadores, partidos, tabla, goleadores, estadísticas avanzadas (xG), alineaciones, heatmaps, calendario, Liguilla, noticias, marcadores en vivo (SSE), comparador y predictor."
+description = "API REST de la Liga MX con datos de múltiples fuentes públicas (ESPN, 365Scores, TheSportsDB, Google News). Incluye: equipos, jugadores, partidos, tabla, goleadores, estadísticas avanzadas (xG), alineaciones, heatmaps, calendario, Liguilla, noticias, marcadores en vivo (SSE), comparador y predictor."
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "MIT"}
+license = {file = "LICENSE"}
 authors = [
-    {name = "BRUCEWAYNE0180", email = "brucewayne0180@github.com"}
+    {name = "Brandon Farid Leon Espinoza"}
 ]
 keywords = ["liga-mx", "football", "soccer", "api", "fastapi", "espn", "365scores", "xg", "stats"]
 classifiers = [

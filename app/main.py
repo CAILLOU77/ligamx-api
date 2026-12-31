@@ -74,7 +74,7 @@ app = FastAPI(
         {"name": "365scores", "description": "Datos en vivo y avanzados (xG, alineaciones, heatmaps, porteros, noticias)."},
         {"name": "meta", "description": "Versión, métricas y salud de la API."},
     ],
-    contact={"name": "Liga MX API", "url": "https://github.com/BRUCEWAYNE0180/ligamx-api-"},
+    contact={"name": "Liga MX API", "url": "https://github.com/CAILLOU77/ligamx-api"},
     generate_unique_id_function=_unique_route_id,
 )
 

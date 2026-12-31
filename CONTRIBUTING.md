@@ -5,7 +5,9 @@
 Gracias por ayudar. Puedes corregir un error, mejorar la documentación o proponer una función. Si el cambio
 es grande, abre primero una [propuesta](https://github.com/CAILLOU77/ligamx-api/issues/new/choose).
 
-La licencia del código está pendiente de confirmar; consulta [docs/FUENTES.md](docs/FUENTES.md) antes de aportar.
+El código usa la [licencia MIT](LICENSE). Al enviar un cambio aceptas publicarlo con ella y confirmas que tienes derecho a
+hacerlo. No copies código con otra licencia ni [materiales de terceros](NOTICE.md). Si usaste un asistente de IA, dilo en
+el PR y revisa lo que generó.
 
 ## Preparar el entorno
 
@@ -91,5 +93,5 @@ git push -u origin fix/busqueda-equipos
 Issues and pull requests in English are welcome. Set up the project with the commands above, work on a branch
 created from `main`, add a test for every behaviour change, and run `ruff check .`, `mypy app/` and `python -m pytest`.
 Use fictional data only: never include keys, connection strings, databases or real provider responses.
-Do not break existing routes, parameters or fields without discussing it first. The code licence is still pending;
-see [docs/FUENTES.md](docs/FUENTES.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+Do not break existing routes, parameters or fields without discussing it first. By contributing you agree to publish
+your change under the [MIT licence](LICENSE) and confirm you have the right to do so. Disclose any use of AI assistants. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
