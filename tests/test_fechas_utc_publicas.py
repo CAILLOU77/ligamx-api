@@ -14,7 +14,7 @@ def fechas(seeded, monkeypatch):
         models.Match(id=2, season_id=1, home_team_id=1, away_team_id=2, status='scheduled', match_date=datetime(2099, 7, 20)),
     ])
     seeded.commit()
-    monkeypatch.setattr('app.routers.scores365.Scores365Scraper.get_matches', lambda self: [{'match_date': fecha}])
+    monkeypatch.setattr('app.scrapers.scores365_scraper.Scores365Scraper.get_matches', lambda self: [{'match_date': fecha}])
 
 
 @pytest.mark.parametrize('prefix', ['', '/v1'])
