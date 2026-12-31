@@ -635,6 +635,43 @@ def _valid_standings(standings, teams):
         all(isinstance(row.get(field), (int, float)) for field in fields) for row in standings)
 
 
+def _matches_of_season(db, matches, season_label, source):
+    """Excluye partidos ESPN que ya pertenecen a otro torneo (aplazados).
+
+    El sync vivo conserva su temporada, así que no deben sumar en la tabla ni en
+    los agregados del torneo que se está cargando."""
+    if source != "espn":
+        return matches
+    eids = {str(m["event_id"]) for m in matches if m.get("event_id") is not None}
+    other = {row.espn_event_id for row in db.query(models.Match.espn_event_id).join(
+        models.Season, models.Match.season_id == models.Season.id).filter(
+            models.Match.espn_event_id.in_(eids), models.Season.name != season_label).all()} if eids else set()
+    return [m for m in matches if str(m.get("event_id")) not in other]
+
+
+def _regular_season_matches(matches, team_count):
+    """Partidos que cuentan para la tabla general, sin Play-In ni Liguilla.
+
+    ESPN no informa la fase. La fase regular es a una sola vuelta: ningún equipo
+    juega más de ``team_count - 1`` partidos y todo cruce posterior entre los
+    mismos dos equipos es de la fase final. Solo se filtra si se supera ese tope
+    y hay eliminados; si todos jugaron lo mismo no hay fase final que separar."""
+    played: dict[Any, int] = {}
+    for match in matches:
+        for side in ("home_team", "away_team"):
+            played[match.get(side)] = played.get(match.get(side), 0) + 1
+    top = max(played.values(), default=0)
+    if top <= team_count - 1 or top == min(played.values()):
+        return matches
+    seen, regular = set(), []
+    for match in sorted(matches, key=lambda m: to_naive_utc(m.get("match_date")) or datetime.max):
+        pair = frozenset((match.get("home_team"), match.get("away_team")))
+        if pair not in seen:
+            seen.add(pair)
+            regular.append(match)
+    return regular
+
+
 def _write_season_data(
     db,
     *,
@@ -726,6 +763,9 @@ def _write_season_data(
             candidates = existing_by_fixture.get(fixture_key, [])
             if not candidates and round_key is not None:
                 candidates = existing_by_round.get(round_key, [])
+                if eid is not None:
+                    # Otro id oficial en otra fecha es otro partido (p. ej. Liguilla).
+                    candidates = [old for old in candidates if old.espn_event_id in (None, eid)]
             if len(candidates) > 1:
                 raise ValueError("Identidad de partido ambigua; se requiere un identificador oficial")
             match = candidates[0] if candidates else None
@@ -857,8 +897,9 @@ def run_sync(db, source: str = "espn"):
     _validate_season(tournament, current_year)
     # get_matches de ESPN aborta si falta una ventana: solo llegamos con las
     # seis ventanas completas. No asumimos un identificador oficial no verificado.
+    season_matches = _matches_of_season(db, raw_matches, f"{tournament} {current_year}", source)
     counts = {t["name"]: 0 for t in raw_teams}
-    for match in raw_matches:
+    for match in season_matches:
         if match.get("status") == "finished":
             for side in ("home_team", "away_team"):
                 name = match.get(side)
@@ -866,7 +907,7 @@ def run_sync(db, source: str = "espn"):
     no_finished = not any(counts.values())
     if source == "espn" and any(r.get("played", 0) > counts.get(r.get("team_name"), 0) for r in raw_standings):
         if max(counts.values(), default=0) <= len(raw_teams) - 1:
-            raw_standings = compute_standings_from_matches(raw_matches)
+            raw_standings = compute_standings_from_matches(season_matches)
             # Los equipos que aún no debutan tienen ceros calculados, no resultados inventados.
             if raw_standings:
                 present = {r["team_name"] for r in raw_standings}
@@ -919,7 +960,7 @@ def run_sync(db, source: str = "espn"):
     # Escudos, fundacion y capacidad via TheSportsDB (cruce por idESPN)
     observe("extras:assets", lambda: _enrich_team_assets(db))
 
-    observe("espn:aggregates", lambda: sync_all_stats(db, raw_matches, scraper, tmap, season_label))
+    observe("espn:aggregates", lambda: sync_all_stats(db, season_matches, scraper, tmap, season_label))
     observe("sofascore:events", lambda: _sync_sofascore_event_ids(db))
     observe("365scores:detail", lambda: _sync_365_match_details(db, season_label, sn.id))
 
@@ -1100,7 +1141,7 @@ def run_backfill(db, year: int, tournament: str, source: str = "espn"):
         raise ValueError(f"Sin partidos para {tournament} {year}; no se backfillea nada")
 
     calculate_week_numbers(raw_matches)
-    standings = compute_standings_from_matches(raw_matches)
+    standings = compute_standings_from_matches(_regular_season_matches(raw_matches, len(raw_teams)))
 
     try:
         sn, tmap, team_stadium, match_objs, season_label = _write_season_data(

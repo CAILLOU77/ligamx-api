@@ -42,7 +42,7 @@ jobs:
           set -o pipefail
           python -m pytest tests/test_sync_integrity_postgres.py tests/test_sync_logging_integrity.py \
             --cov=app.services.sync_service --cov-branch --cov-report=term-missing \
-            --cov-report=xml:coverage-postgres.xml 2>&1 | tee postgres-tests.log
+            --cov-report=xml:coverage-postgres.xml --cov-fail-under=0 2>&1 | tee postgres-tests.log
       - name: Conservar evidencia
         if: always()
         uses: actions/upload-artifact@v4

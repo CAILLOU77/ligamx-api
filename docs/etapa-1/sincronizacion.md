@@ -56,8 +56,14 @@ Límites operativos:
 - Sin id ESPN, un aplazamiento reutiliza la combinación inequívoca de
   temporada, equipos orientados, jornada, fase y ronda, aunque cambie la fecha.
   Los índices internos también se actualizan dentro del mismo lote.
-- Dos candidatos posibles o un id ESPN nuevo que intenta sustituir otro conocido
-  abortan el lote; no se elige una fila arbitrariamente.
+- Dos candidatos posibles, o un id ESPN nuevo para un partido ya identificado en
+  la misma fecha, abortan el lote; no se elige una fila arbitrariamente.
+- Mismos equipos y jornada pero otro id ESPN **en otra fecha** es otro partido
+  (p. ej. Liguilla): se guarda aparte y el partido anterior no cambia.
+- Un partido aplazado que conserva su torneo anterior no suma en la tabla ni en
+  los agregados del torneo nuevo.
+- El backfill calcula la tabla general solo con la fase regular. ESPN no informa
+  la fase; se deduce del formato a una vuelta (un solo cruce por pareja).
 - En sync vivo, un ESPN id ya registrado conserva su temporada aunque la nueva
   fecha caiga en otro torneo. Un **backfill explícito** sí puede corregir la
   asignación, sin cambiar el id del partido.
