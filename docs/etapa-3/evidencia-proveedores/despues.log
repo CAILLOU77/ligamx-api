@@ -1,0 +1,78 @@
+<clon>/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+..................................                                       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <clon>/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart   Cover   Missing
+------------------------------------------------------------------------------------
+app/__init__.py                             0      0      0      0 100.00%
+app/cache.py                              100      4     24      0  96.77%   47-48, 151-152
+app/database.py                            22      1      8      1  93.33%   12
+app/db_identity.py                         25      2      6      2  87.10%   20, 22
+app/dependencies.py                        45      0     14      0 100.00%
+app/main.py                                95      8     16      3  90.09%   43->50, 58-60, 63-64, 112-113, 135
+app/metrics.py                             34      2      4      0  94.74%   58-59
+app/models.py                             230      0      0      0 100.00%
+app/providers/__init__.py                  30      3      6      0  91.67%   49, 53, 57
+app/providers/assets.py                     1      0      0      0 100.00%
+app/providers/config.py                    24      0     12      0 100.00%
+app/providers/dataset.py                   81      0     38      0 100.00%
+app/providers/extras.py                     9      0      0      0 100.00%
+app/providers/storage.py                   72      6     44      4  91.38%   26, 32, 47->49, 57, 70-72
+app/providers/synthetic.py                163      1     20      0  99.45%   56
+app/rate_limit.py                           7      0      0      0 100.00%
+app/routers/__init__.py                     0      0      0      0 100.00%
+app/routers/analytics.py                  297     23     98     18  88.61%   39, 40->43, 75->77, 81->93, 125, 144-145, 175, 178->196, 189-192, 204->206, 231, 267-274, 467->470, 524, 526, 528, 530, 557
+app/routers/extras.py                      20      0      0      0 100.00%
+app/routers/health.py                      55      8      4      1  84.75%   36-38, 40-44
+app/routers/live.py                        40      3      6      0  93.48%   27, 51-52
+app/routers/matches.py                    226     19     46      7  88.97%   58, 195, 211-212, 230-233, 261, 310, 320, 324, 334, 432->435, 489-494
+app/routers/news.py                         8      0      0      0 100.00%
+app/routers/odds.py                        37      2     14      2  92.16%   75, 77
+app/routers/overview.py                    33      1      8      4  87.80%   16, 41->49, 45->49, 55->58
+app/routers/players.py                    271     15     92     16  90.36%   51-56, 67, 80->79, 153, 279->308, 357, 359, 366, 368, 371, 389, 409->411, 471->490, 486->481, 488->481, 519
+app/routers/scores365.py                  139      8     28      7  91.02%   40, 46, 53, 75, 81, 105, 176->184, 186->192, 188->192, 193->203, 200, 207, 257->255
+app/routers/search.py                      24      0      0      0 100.00%
+app/routers/sofascore.py                   28     10      0      0  64.29%   6, 10, 14, 18, 22, 29, 33, 37, 41, 45
+app/routers/stadiums.py                    12      0      0      0 100.00%
+app/routers/standings.py                  185     10     66     12  90.44%   108, 114, 118, 137, 196->198, 200, 217-220, 256, 291->297, 294->297, 336->338, 340
+app/routers/stats.py                       10      0      0      0 100.00%
+app/routers/sync.py                        82      2     18      1  97.00%   21->23, 138-139
+app/routers/teams.py                      155      4     38      6  93.78%   83, 91->87, 131-134, 165->187, 255->264, 258->264
+app/schemas.py                            214      1     10      1  99.11%   39
+app/scrapers/__init__.py                    0      0      0      0 100.00%
+app/scrapers/base.py                       22      6      0      0  72.73%   11, 15, 19, 23, 27, 31
+app/scrapers/demo_scraper.py               16      0      0      0 100.00%
+app/scrapers/espn_requests_scraper.py     292     82     92     10  72.40%   18-19, 20->22, 96->95, 98, 133-134, 140, 146-148, 151, 175, 206, 245-275, 281-283, 286-293, 312-314, 362-366, 400-404, 449-470, 491-493, 496-499
+app/scrapers/extras_scraper.py             69     11     16      0  87.06%   58-60, 91-92, 104-106, 115-117
+app/scrapers/factory.py                    17      0      8      0 100.00%
+app/scrapers/news_scraper.py               60      0     22      0 100.00%
+app/scrapers/scores365_scraper.py         379    176    122     10  52.89%   61, 70-71, 72->74, 88, 94, 102-120, 131-146, 151-161, 168-169, 178, 184, 269-297, 360-384, 387, 435-452, 459-462, 466-469, 477-530, 540-560, 566-581, 588-615, 640-642, 680, 682->688, 701-726
+app/scrapers/sofascore_scraper.py          98      5     36      5  92.54%   39->51, 81-83, 95, 99->84, 103, 109->84
+app/scrapers/source_http.py                50      0     10      0 100.00%
+app/scrapers/sync_all_stats.py            119      1     68      8  95.19%   71, 73->72, 88->exit, 91->exit, 122->128, 125->128, 129->128, 134->116
+app/season.py                              36      0     14      0 100.00%
+app/services/player_identity.py            92      8     44      6  89.71%   66, 81, 83, 96, 152-153, 157-158
+app/services/sync_service.py              816     97    316     30  87.54%   36-38, 54, 132-133, 139, 174-175, 178->167, 228, 262, 274, 279->271, 302, 313-314, 328-331, 367, 391->393, 399, 420-421, 477-478, 497-500, 511-530, 541-542, 580, 584, 611, 641, 656, 672->654, 800, 829, 943-944, 983, 999-1000, 1055-1058, 1072-1075, 1089-1094, 1097->1099, 1100-1113, 1120, 1134-1137, 1177-1178, 1196-1197, 1225, 1239, 1297-1298, 1315-1316
+------------------------------------------------------------------------------------
+TOTAL                                    4840    519   1368    154  87.64%
+Coverage XML written to file /tmp/pr-b-evidencia/despues.xml
+Required test coverage of 80.0% reached. Total coverage: 87.64%
+610 passed, 1 warning in 101.62s (0:01:41)

@@ -517,3 +517,51 @@ def test_playoff_batch_cannot_relabel_unverified_standings(seeded, db, monkeypat
     result = ss.run_sync(db)
     assert snapshot(db)["Standing"] == before
     assert result["data_status"] == "stale"
+
+
+def test_lote_valido_fallo_parcial_recuperacion_y_repeticion(seeded, db, monkeypatch):
+    """Amplía las pruebas aisladas existentes con la secuencia completa."""
+    def prohibido(*args, **kwargs):
+        pytest.fail("La secuencia de recuperación no permite conexiones de red")
+    monkeypatch.setattr("requests.sessions.Session.request", prohibido)
+    monkeypatch.setattr("socket.socket.connect", prohibido)
+    monkeypatch.setattr("socket.create_connection", prohibido)
+    source = FakeSource()
+    setup_sources(monkeypatch, source)
+    source.summary = good_summary()
+    source.events = [{"category": "yellow_card", "type": "Yellow Card", "team_name": "América", "player": "Inicial"}]
+    source.lineups = {"teams": [
+        {"team_name": name, "starters": [{"name": f"Jugador {pid}", "player_id": pid}], "substitutes": []}
+        for name, pid in [("América", 10), ("Chivas", 20)]
+    ]}
+    completas = deepcopy(source.lineups)
+    assert ss.run_sync(db)["data_status"] == "current"
+    assert sum(r.goals for r in db.query(models.TopScorer)) == 3
+    alineaciones = snapshot(db)["MatchLineup"]
+
+    # Los eventos válidos sí se actualizan; la ausencia de resumen y de
+    # alineaciones no borra la última copia válida ni reduce los totales.
+    source.summary = {}
+    source.lineups = {}
+    source.events[0]["player"] = "Parcial válido"
+    parcial = ss.run_sync(db)
+    assert {"espn:aggregates", "espn:events-lineups"} <= set(parcial["stale_sources"])
+    assert db.query(models.MatchEvent).one().player_name == "Parcial válido"
+    assert snapshot(db)["MatchLineup"] == alineaciones
+    assert sum(r.goals for r in db.query(models.TopScorer)) == 3
+
+    source.summary = good_summary()
+    source.lineups = completas
+    source.events[0]["player"] = "Recuperado"
+    for _ in range(2):
+        resultado = ss.run_sync(db)
+        assert "espn:aggregates" not in resultado["stale_sources"]
+        assert "espn:events-lineups" not in resultado["stale_sources"]
+        assert db.query(models.Match).count() == 1
+        assert db.query(models.MatchEvent).count() == 1
+        assert db.query(models.MatchEvent).one().player_name == "Recuperado"
+        assert db.query(models.MatchLineup).count() == 2
+        assert db.query(models.MatchStat).count() == 2
+        assert db.query(models.PlayerStat).count() == 2
+        assert db.query(models.TopScorer).count() == 2
+        assert sum(r.goals for r in db.query(models.TopScorer)) == 3

@@ -1,0 +1,162 @@
+{
+  "antes_sha": "7f31f2206d768190ceacbd8aacc49e374a27442b",
+  "despues_sha": "788a562e56906cba2f8838a37a505d6b56550afa",
+  "entorno": {
+    "fecha": "2027-01-01 UTC",
+    "python": "3.12.16",
+    "pytest": "8.3.5",
+    "pytest_cov": "7.1.0",
+    "coverage": "7.18.1",
+    "sqlalchemy": "2.0.59",
+    "sistema": "Linux 7.3.4 x86_64 glibc 2.36",
+    "postgresql": "15.20 local",
+    "redis": "7.0.15 local"
+  },
+  "resultados": {
+    "antes": {
+      "aprobadas": 565,
+      "fallidas": 1,
+      "omitidas": 0,
+      "fallo": "tests/test_api.py::test_season_endpoint: reloj real en Clausura 2027"
+    },
+    "despues": {
+      "aprobadas": 610,
+      "fallidas": 0,
+      "omitidas": 0
+    }
+  },
+  "cobertura": {
+    "antes": {
+      "global": {
+        "covered_lines": 4194,
+        "num_statements": 4840,
+        "percent_covered": 84.66494845360825,
+        "percent_covered_display": "84.66",
+        "missing_lines": 646,
+        "excluded_lines": 3,
+        "percent_statements_covered": 86.65289256198348,
+        "percent_statements_covered_display": "86.65",
+        "num_branches": 1368,
+        "num_partial_branches": 156,
+        "covered_branches": 1062,
+        "missing_branches": 306,
+        "percent_branches_covered": 77.63157894736842,
+        "percent_branches_covered_display": "77.63"
+      },
+      "app/scrapers/espn_requests_scraper.py": {
+        "covered_lines": 146,
+        "num_statements": 292,
+        "percent_covered": 48.4375,
+        "percent_covered_display": "48.44",
+        "missing_lines": 146,
+        "excluded_lines": 0,
+        "percent_statements_covered": 50.0,
+        "percent_statements_covered_display": "50.00",
+        "num_branches": 92,
+        "num_partial_branches": 14,
+        "covered_branches": 40,
+        "missing_branches": 52,
+        "percent_branches_covered": 43.47826086956522,
+        "percent_branches_covered_display": "43.48"
+      },
+      "app/scrapers/scores365_scraper.py": {
+        "covered_lines": 140,
+        "num_statements": 379,
+        "percent_covered": 34.53093812375249,
+        "percent_covered_display": "34.53",
+        "missing_lines": 239,
+        "excluded_lines": 0,
+        "percent_statements_covered": 36.93931398416886,
+        "percent_statements_covered_display": "36.94",
+        "num_branches": 122,
+        "num_partial_branches": 7,
+        "covered_branches": 33,
+        "missing_branches": 89,
+        "percent_branches_covered": 27.049180327868854,
+        "percent_branches_covered_display": "27.05"
+      },
+      "app/services/sync_service.py": {
+        "covered_lines": 719,
+        "num_statements": 816,
+        "percent_covered": 87.45583038869258,
+        "percent_covered_display": "87.46",
+        "missing_lines": 97,
+        "excluded_lines": 0,
+        "percent_statements_covered": 88.11274509803921,
+        "percent_statements_covered_display": "88.11",
+        "num_branches": 316,
+        "num_partial_branches": 31,
+        "covered_branches": 271,
+        "missing_branches": 45,
+        "percent_branches_covered": 85.75949367088607,
+        "percent_branches_covered_display": "85.76"
+      }
+    },
+    "despues": {
+      "global": {
+        "covered_lines": 4321,
+        "num_statements": 4840,
+        "percent_covered": 87.64497422680412,
+        "percent_covered_display": "87.64",
+        "missing_lines": 519,
+        "excluded_lines": 3,
+        "percent_statements_covered": 89.27685950413223,
+        "percent_statements_covered_display": "89.28",
+        "num_branches": 1368,
+        "num_partial_branches": 154,
+        "covered_branches": 1120,
+        "missing_branches": 248,
+        "percent_branches_covered": 81.87134502923976,
+        "percent_branches_covered_display": "81.87"
+      },
+      "app/scrapers/espn_requests_scraper.py": {
+        "covered_lines": 210,
+        "num_statements": 292,
+        "percent_covered": 72.39583333333333,
+        "percent_covered_display": "72.40",
+        "missing_lines": 82,
+        "excluded_lines": 0,
+        "percent_statements_covered": 71.91780821917808,
+        "percent_statements_covered_display": "71.92",
+        "num_branches": 92,
+        "num_partial_branches": 10,
+        "covered_branches": 68,
+        "missing_branches": 24,
+        "percent_branches_covered": 73.91304347826087,
+        "percent_branches_covered_display": "73.91"
+      },
+      "app/scrapers/scores365_scraper.py": {
+        "covered_lines": 203,
+        "num_statements": 379,
+        "percent_covered": 52.89421157684631,
+        "percent_covered_display": "52.89",
+        "missing_lines": 176,
+        "excluded_lines": 0,
+        "percent_statements_covered": 53.562005277044854,
+        "percent_statements_covered_display": "53.56",
+        "num_branches": 122,
+        "num_partial_branches": 10,
+        "covered_branches": 62,
+        "missing_branches": 60,
+        "percent_branches_covered": 50.81967213114754,
+        "percent_branches_covered_display": "50.82"
+      },
+      "app/services/sync_service.py": {
+        "covered_lines": 719,
+        "num_statements": 816,
+        "percent_covered": 87.54416961130742,
+        "percent_covered_display": "87.54",
+        "missing_lines": 97,
+        "excluded_lines": 0,
+        "percent_statements_covered": 88.11274509803921,
+        "percent_statements_covered_display": "88.11",
+        "num_branches": 316,
+        "num_partial_branches": 30,
+        "covered_branches": 272,
+        "missing_branches": 44,
+        "percent_branches_covered": 86.07594936708861,
+        "percent_branches_covered_display": "86.08"
+      }
+    }
+  }
+}

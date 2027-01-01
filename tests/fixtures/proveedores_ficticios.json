@@ -1,0 +1,103 @@
+{
+  "equipos": [
+    {"id": 101, "name": "Nube"},
+    {"id": 102, "name": "Rio"}
+  ],
+  "espn_partidos": {
+    "events": [
+      {
+        "id": "FICT-ESP-01",
+        "date": "2026-08-02T18:00:00-06:00",
+        "status": {"type": {"completed": true, "state": "post"}},
+        "season": {"slug": "torneo-apertura"},
+        "competitions": [{"competitors": [
+          {"homeAway": "home", "team": {"id": "101", "displayName": "Nube"}, "score": "0"},
+          {"homeAway": "away", "team": {"id": "102", "displayName": "Rio"}, "score": "0"}
+        ]}]
+      },
+      {
+        "id": "FICT-ESP-02",
+        "date": "2026-08-10T00:00:00Z",
+        "status": {"type": {"completed": false, "state": "pre"}},
+        "season": {"slug": "torneo-apertura"},
+        "competitions": [{"competitors": [
+          {"homeAway": "home", "team": {"id": "102", "displayName": "Rio"}},
+          {"homeAway": "away", "team": {"id": "101", "displayName": "Nube"}}
+        ]}]
+      }
+    ]
+  },
+  "365_calendario": {
+    "games": [
+      {
+        "id": 9001,
+        "seasonNum": 701,
+        "statusGroup": 4,
+        "startTime": "2026-08-03T00:00:00Z",
+        "roundNum": 1,
+        "homeCompetitor": {"id": 201, "name": "Nube", "score": 0},
+        "awayCompetitor": {"id": 202, "name": "Rio", "score": 0}
+      },
+      {
+        "id": 9002,
+        "seasonNum": 701,
+        "statusGroup": 1,
+        "startTime": "2026-08-10T00:00:00Z",
+        "roundNum": 2,
+        "homeCompetitor": {"id": 202, "name": "Rio"},
+        "awayCompetitor": {"id": 201, "name": "Nube"}
+      }
+    ]
+  },
+  "365_resultados": {
+    "games": [
+      {
+        "id": 9001,
+        "seasonNum": 701,
+        "statusGroup": 4,
+        "startTime": "2026-08-03T00:00:00Z",
+        "roundNum": 1,
+        "homeCompetitor": {"id": 201, "name": "Nube", "score": 0},
+        "awayCompetitor": {"id": 202, "name": "Rio", "score": 0}
+      },
+      {
+        "id": 8001,
+        "seasonNum": 700,
+        "statusGroup": 4,
+        "startTime": "2026-02-02T00:00:00Z",
+        "roundNum": 1,
+        "homeCompetitor": {"id": 201, "name": "Nube", "score": 4},
+        "awayCompetitor": {"id": 202, "name": "Rio", "score": 1}
+      }
+    ]
+  },
+  "365_detalle": {
+    "game": {
+      "id": 9001,
+      "statusGroup": 4,
+      "startTime": "2026-08-03T00:00:00Z",
+      "members": [
+        {"id": 501, "name": "Participante Nube"},
+        {"id": 502, "name": "Participante Rio"}
+      ],
+      "homeCompetitor": {
+        "id": 201, "name": "Nube", "score": 0,
+        "lineups": {"members": [
+          {"id": 501, "status": 1, "stats": [
+            {"type": 30, "name": "Minutos ficticios", "value": "90"},
+            {"type": 27, "name": "Goles ficticios", "value": 0}
+          ]}
+        ]}
+      },
+      "awayCompetitor": {
+        "id": 202, "name": "Rio", "score": 0,
+        "lineups": {"members": [
+          {"id": 502, "status": 1, "stats": [
+            {"type": 30, "name": "Minutos ficticios", "value": "90"},
+            {"type": 27, "name": "Goles ficticios", "value": 0}
+          ]}
+        ]}
+      }
+    }
+  }
+}
