@@ -242,18 +242,26 @@ def test_365_final_de_otro_torneo_no_suplanta_calendario(monkeypatch, muestras):
     assert [p["event_id"] for p in partidos] == [9001, 9002]
 
 
-@pytest.mark.parametrize("dato_invalido", ["marcador", "fecha", "equipo"])
-def test_365_final_incompleto_no_se_acepta_como_correccion(monkeypatch, muestras, dato_invalido):
+@pytest.mark.parametrize("dato_invalido", ["marcador", "fecha", "equipo", "otro_cruce"])
+def test_365_final_invalido_conserva_pendiente_sin_perder_el_lote(monkeypatch, muestras, dato_invalido):
     muestras["365_calendario"]["games"][0]["statusGroup"] = 1
     resultado = muestras["365_resultados"]["games"][0]
     if dato_invalido == "marcador":
         resultado["homeCompetitor"]["score"] = None
     elif dato_invalido == "fecha":
         resultado["startTime"] = "fecha inválida"
-    else:
+    elif dato_invalido == "equipo":
         resultado["homeCompetitor"]["name"] = ""
-    with pytest.raises(InvalidSourceData):
-        scores_simulado(monkeypatch, muestras).get_matches()
+    else:
+        resultado["homeCompetitor"]["name"] = "Club Inventado"
+    otro = deepcopy(resultado)
+    otro.update(id=9003, startTime="2026-08-04T00:00:00+00:00")
+    otro["homeCompetitor"].update(name="Club Inventado", score=3)
+    muestras["365_resultados"]["games"].append(otro)
+    partidos = {p["event_id"]: p for p in scores_simulado(monkeypatch, muestras).get_matches()}
+    assert partidos[9001]["status"] == "scheduled"
+    assert partidos[9001]["home_team"] != "Club Inventado"
+    assert (partidos[9003]["status"], partidos[9003]["home_score"]) == ("finished", 3)
 
 
 def test_365_final_recuperado_habilita_detalle_sin_modificar_espn(db, monkeypatch, muestras):

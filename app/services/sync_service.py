@@ -148,13 +148,40 @@ def _validate_season(detected_tournament: str, detected_year: int):
         logger.warning(f"Torneo detectado ({detected_tournament}) distinto al esperado ({exp_tournament}) para {exp_year}; se continua pero revisa la fuente.")
 
 
+def _double_round_levels(window_matches: List[Dict[str, Any]], team_count: int) -> Dict[int, int]:
+    """Separa las jornadas que comparten ventana; devuelve ``id(match) -> nivel``.
+
+    En una jornada cada equipo juega como máximo una vez, así que el segundo
+    partido de un equipo en la misma ventana pertenece a la siguiente. Un nivel
+    solo cuenta como jornada si participa al menos la mitad de los equipos: un
+    partido aplazado suelto no desplaza la numeración del torneo.
+    """
+    played: Dict[Any, int] = {}
+    levels: Dict[int, int] = {}
+    sizes: Dict[int, int] = {}
+    for match in sorted(window_matches, key=lambda m: m["match_date"]):
+        teams = [t for t in (match.get("home_team"), match.get("away_team")) if t]
+        level = max((played.get(t, 0) for t in teams), default=0)
+        for team in teams:
+            played[team] = played.get(team, 0) + 1
+        levels[id(match)] = level
+        sizes[level] = sizes.get(level, 0) + 1
+    minimum = max(2, (team_count + 3) // 4)
+    last = 0
+    while sizes.get(last + 1, 0) >= minimum:
+        last += 1
+    return {key: min(level, last) for key, level in levels.items()}
+
+
 def calculate_week_numbers(matches: List[Dict[str, Any]]):
     """Normaliza la jornada oficial y solo la infiere cuando falta.
 
     ESPN y 365Scores ya publican el numero de jornada. Ese dato es la
     fuente de verdad: una jornada doble puede comenzar entre semana y
     atravesar la ventana calendario viernes-jueves. La fecha queda como
-    fallback para fuentes que realmente no entreguen ``week``.
+    fallback para fuentes que realmente no entreguen ``week``. Si en una
+    ventana sin jornada oficial los equipos juegan dos veces, se separa en dos
+    jornadas (ver ``_double_round_levels``). La Liguilla no se separa.
     """
 
     def week_start(date):
@@ -184,15 +211,29 @@ def calculate_week_numbers(matches: List[Dict[str, Any]]):
     if not missing:
         return
 
-    sorted_windows = sorted({week_start(m["match_date"]) for m in dated})
-    fallback_by_window = {window: index + 1 for index, window in enumerate(sorted_windows)}
+    team_count = len({t for m in matches for t in (m.get("home_team"), m.get("away_team")) if t})
+    by_window: Dict[Any, List[Dict[str, Any]]] = {}
+    for match in dated:
+        by_window.setdefault(week_start(match["match_date"]), []).append(match)
+    levels: Dict[int, int] = {}
+    first_week: Dict[Any, int] = {}
+    next_week = 1
+    for window in sorted(by_window):
+        first_week[window] = next_week
+        if not official_by_window.get(window):
+            regular = [m for m in by_window[window]
+                       if not m.get("phase") or str(m["phase"]).startswith("torneo-")]
+            window_levels = _double_round_levels(regular, team_count)
+            levels.update(window_levels)
+            next_week += max(window_levels.values(), default=0)
+        next_week += 1
     for match in missing:
         window = week_start(match["match_date"])
         official = official_by_window.get(window, set())
         if len(official) == 1:
             match["week"] = next(iter(official))
         else:
-            match["week"] = fallback_by_window[window]
+            match["week"] = first_week[window] + levels.get(id(match), 0)
         match["week_inferred"] = True
 
 

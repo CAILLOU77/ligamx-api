@@ -135,7 +135,8 @@ Consultar un proveedor no te da derecho a republicar sus datos. Antes de publica
 
 ## Límites conocidos
 
-- ESPN no publica la jornada: `week_number` es aproximado cuando hay jornada doble.
+- ESPN no publica la jornada: `week_number` se infiere de fechas y equipos. Distingue jornadas dobles completas, pero sigue
+  siendo aproximado con partidos aplazados o calendarios incompletos.
 - La tabla de goleo incluye los goles de Liguilla.
 - Una lista vacía es normal en una base nueva o al empezar un torneo.
 - La fuente `demo` de `/sync` no usa internet, pero solo trae cuatro equipos. Para una carga ficticia más útil usa `examples/cargar_datos.py`.
