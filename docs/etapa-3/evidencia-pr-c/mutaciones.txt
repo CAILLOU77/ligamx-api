@@ -1,0 +1,105 @@
+
+=== contar_pendiente_como_0_0; pytest exit=1 ===
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_tabla_api_contra_sql_y_esperados[] ____________________
+tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperados
+    assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
+E   AssertionError: La reconstrucción/API discrepa del SQL independiente
+E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {102: {'drawn': 2, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}} != {102: {'drawn': 1, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}}
+E     {103: {'drawn': 1, 'goals_against': 2, 'goals_for': 1, 'lost': 1, ...}} != {103: {'drawn': 0, 'goals_against': 2, 'goals_for': 1, 'lost': 1, ...}}
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+2027-01-01 00:06:34,725 INFO ligamx.access GET /standings 200 7.4ms
+2027-01-01 00:06:34,725 INFO httpx HTTP Request: GET http://testserver/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:114 GET /standings 200 7.4ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+__________________ test_tabla_api_contra_sql_y_esperados[/v1] __________________
+tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperados
+    assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
+E   AssertionError: La reconstrucción/API discrepa del SQL independiente
+E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {102: {'drawn': 2, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}} != {102: {'drawn': 1, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}}
+E     {103: {'drawn': 1, 'goals_against': 2, 'goals_for': 1, 'lost': 1, ...}} != {103: {'drawn': 0, 'goals_against': 2, 'goals_for': 1, 'lost': 1, ...}}
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+2027-01-01 00:06:34,799 INFO ligamx.access GET /standings 200 5.0ms
+2027-01-01 00:06:34,799 INFO httpx HTTP Request: GET http://testserver/v1/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:114 GET /standings 200 5.0ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/v1/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+=============================== warnings summary ===============================
+../../workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_tabla_sql_independiente.py::test_tabla_api_contra_sql_y_esperados[]
+FAILED tests/test_tabla_sql_independiente.py::test_tabla_api_contra_sql_y_esperados[/v1]
+2 failed, 1 warning in 0.17s
+
+
+=== perder_empate_0_0; pytest exit=1 ===
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_tabla_api_contra_sql_y_esperados[] ____________________
+tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperados
+    assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
+E   AssertionError: La reconstrucción/API discrepa del SQL independiente
+E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {101: {'drawn': 0, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}} != {101: {'drawn': 1, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}}
+E     Right contains 1 more item:
+E     {102: {'drawn': 1,
+E            'goals_against': 0,...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show
+----------------------------- Captured stderr call -----------------------------
+2027-01-01 00:06:35,552 INFO ligamx.access GET /standings 200 7.1ms
+2027-01-01 00:06:35,553 INFO httpx HTTP Request: GET http://testserver/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:114 GET /standings 200 7.1ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+__________________ test_tabla_api_contra_sql_y_esperados[/v1] __________________
+tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperados
+    assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
+E   AssertionError: La reconstrucción/API discrepa del SQL independiente
+E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {101: {'drawn': 0, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}} != {101: {'drawn': 1, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}}
+E     Right contains 1 more item:
+E     {102: {'drawn': 1,
+E            'goals_against': 0,...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show
+----------------------------- Captured stderr call -----------------------------
+2027-01-01 00:06:35,627 INFO ligamx.access GET /standings 200 4.9ms
+2027-01-01 00:06:35,627 INFO httpx HTTP Request: GET http://testserver/v1/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     ligamx.access:main.py:114 GET /standings 200 4.9ms
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/v1/standings?season=Apertura+2030 "HTTP/1.1 200 OK"
+=============================== warnings summary ===============================
+../../workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/ligamx-api/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_tabla_sql_independiente.py::test_tabla_api_contra_sql_y_esperados[]
+FAILED tests/test_tabla_sql_independiente.py::test_tabla_api_contra_sql_y_esperados[/v1]
+2 failed, 1 warning in 0.17s
+
+Correcto: ambas mutaciones fueron rechazadas; el checkout original no se modificó.
