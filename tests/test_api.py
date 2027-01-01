@@ -1,3 +1,10 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from app import season as season_module
+
+
 def test_root(client):
     r = client.get("/")
     assert r.status_code == 200
@@ -56,10 +63,23 @@ def test_player_search(client, seeded):
     assert len(r3) == 1
 
 
-def test_season_endpoint(client, seeded):
+@pytest.mark.parametrize(("now", "tournament", "year"), [
+    (datetime(2026, 12, 31, 23, 59, tzinfo=timezone.utc), "Apertura", 2026),
+    (datetime(2027, 1, 1, tzinfo=timezone.utc), "Clausura", 2027),
+])
+def test_season_endpoint(client, seeded, monkeypatch, now, tournament, year):
+    """tournament_* sigue al reloj; loaded_* describe los datos, aunque difieran."""
+    class Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+    monkeypatch.setattr(season_module, "datetime", Frozen)
     r = client.get("/season").json()
+    assert r["tournament_now"] == f"{tournament} {year}"
+    assert r["tournament_type"] == tournament
+    assert r["year"] == year
     assert r["loaded_season"] == "Apertura 2026"
-    assert r["tournament_type"] == "Apertura"
+    assert r["loaded_season_type"] == "Apertura"
     assert r["finished_matches"] == 1
     assert r["total_matches"] == 1
 
