@@ -6,7 +6,8 @@ este registro no afirma que haya revisado o ejecutado estas pruebas.
 ## Entorno y alcance
 
 - API: base `7f31f2206d768190ceacbd8aacc49e374a27442b`; código de estas pruebas
-  en `6707e87`. Ejecución: 2027-01-01 UTC, Linux x86_64, Python 3.12.16,
+  en `6707e87`; validación final con el reloj fijado en `ec80106`.
+  Ejecución: 2027-01-01 UTC, Linux x86_64, Python 3.12.16,
   pytest 8.3.5, SQLAlchemy 2.0.59, requests 2.34.2.
 - Cliente real: `CAILLOU77/survivor-ligamx-bot`,
   **`59b723c88848283418531f187ade6cdb85407793`**, Python 3.12.16,
@@ -119,6 +120,11 @@ La descarga/instalación necesita red; la comprobación del lector la bloquea.
 El script no descarga código ni emplea claves. No se introdujo una dependencia
 del bot en la suite habitual de la API.
 
+También se repitió el comprobador con el entorno ya instalado de la API
+(incluye `requests`), sin instalar las dependencias completas del bot:
+[3 pruebas aprobadas](evidencia-pr-c/lector-entorno-api.txt).
+Este camino permite reutilizar la instalación de CI para el control de cierre.
+
 **Límites:** no se ejecutaron el bot completo, Telegram, importación real de
 calendario, modelo Poisson ni endpoints reales. Para `/sync/status` no se encontró
 un parser en este cliente. Otros campos/rutas del contrato (por ejemplo
@@ -132,7 +138,8 @@ del consumidor.
 | Comando / entorno | Resultado de esta ejecución |
 |---|---|
 | `python -m pytest` en base `7f31f22` | 526 aprobadas, 33 omitidas, 1 fallo |
-| `python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=xml -rs` con PR C | 528 aprobadas, 33 omitidas, el mismo fallo; cobertura global 83.80 % |
+| `python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=xml -rs` con PR C inicial | 528 aprobadas, 33 omitidas, el mismo fallo; cobertura global 83.80 % |
+| Mismo comando tras incorporar el arreglo de reloj de PR #42 | **530 aprobadas, 33 omitidas, sin fallos**, cobertura global 83.80 % |
 | `ruff check .` | Correcto |
 | `mypy app/` | Correcto, 49 archivos |
 | Pruebas SQL específicas | 2 aprobadas |
@@ -140,13 +147,19 @@ del consumidor.
 | Lector de Survivor en máquina separada | 3 pruebas aprobadas |
 
 [Base](evidencia-pr-c/base-tests.txt) · [Suite con PR C](evidencia-pr-c/head-tests.txt) ·
+[Suite final con reloj fijado](evidencia-pr-c/head-reloj-fijo.txt) ·
 [Ruff](evidencia-pr-c/ruff.txt) · [mypy](evidencia-pr-c/mypy.txt)
 
 El fallo ya reproducido **antes de los cambios** es
 `tests/test_api.py::test_season_endpoint`: espera `Apertura` pero el reloj real
-pasó a 2027-01-01 UTC y `/season` informa `Clausura`. No se modifica ese test
-ni se cambia el comportamiento de producción en este PR; requiere fijar el
-reloj de prueba en el cierre. Las 33 omisiones son por Redis no instalado y
+pasó a 2027-01-01 UTC y `/season` informa `Clausura`.
+Se incorporó **sin alterar su contenido** el arreglo compartido de
+[PR #42](https://github.com/CAILLOU77/ligamx-api/pull/42),
+commit original `5545800c6c1975a2511377dcf536d643fa678ed7`,
+mediante cherry-pick `ec80106`. Solo fija el reloj y parametriza ese test
+para ambos lados del cambio de año; no cambia producción.
+Por eso la cuenta final pasa de 529 casos (incluido el fallo) a 530.
+Las 33 omisiones son por Redis no instalado y
 PostgreSQL local no configurado en esta máquina; el desglose está en la salida.
 
 La medición de cobertura de este PR es de esta ejecución local, sin esos

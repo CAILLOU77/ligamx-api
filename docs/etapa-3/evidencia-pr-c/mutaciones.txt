@@ -7,7 +7,7 @@ tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperad
     assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
 E   AssertionError: La reconstrucción/API discrepa del SQL independiente
 E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
-E     
+E
 E     Omitting 1 identical items, use -vv to show
 E     Differing items:
 E     {102: {'drawn': 2, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}} != {102: {'drawn': 1, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}}
@@ -24,7 +24,7 @@ tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperad
     assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
 E   AssertionError: La reconstrucción/API discrepa del SQL independiente
 E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
-E     
+E
 E     Omitting 1 identical items, use -vv to show
 E     Differing items:
 E     {102: {'drawn': 2, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}} != {102: {'drawn': 1, 'goals_against': 0, 'goals_for': 0, 'lost': 0, ...}}
@@ -56,14 +56,14 @@ tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperad
     assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
 E   AssertionError: La reconstrucción/API discrepa del SQL independiente
 E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
-E     
+E
 E     Omitting 1 identical items, use -vv to show
 E     Differing items:
 E     {101: {'drawn': 0, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}} != {101: {'drawn': 1, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}}
 E     Right contains 1 more item:
 E     {102: {'drawn': 1,
 E            'goals_against': 0,...
-E     
+E
 E     ...Full output truncated (6 lines hidden), use '-vv' to show
 ----------------------------- Captured stderr call -----------------------------
 2027-01-01 00:06:35,552 INFO ligamx.access GET /standings 200 7.1ms
@@ -76,14 +76,14 @@ tests/test_tabla_sql_independiente.py:86: in test_tabla_api_contra_sql_y_esperad
     assert por_equipo(reconstruccion) == independiente, "La reconstrucción/API discrepa del SQL independiente"
 E   AssertionError: La reconstrucción/API discrepa del SQL independiente
 E   assert {101: {'drawn...ost': 1, ...}} == {101: {'drawn...ost': 1, ...}}
-E     
+E
 E     Omitting 1 identical items, use -vv to show
 E     Differing items:
 E     {101: {'drawn': 0, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}} != {101: {'drawn': 1, 'goals_against': 1, 'goals_for': 2, 'lost': 0, ...}}
 E     Right contains 1 more item:
 E     {102: {'drawn': 1,
 E            'goals_against': 0,...
-E     
+E
 E     ...Full output truncated (6 lines hidden), use '-vv' to show
 ----------------------------- Captured stderr call -----------------------------
 2027-01-01 00:06:35,627 INFO ligamx.access GET /standings 200 4.9ms

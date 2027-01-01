@@ -15,7 +15,7 @@ _____________________________ test_season_endpoint _____________________________
 tests/test_api.py:62: in test_season_endpoint
     assert r["tournament_type"] == "Apertura"
 E   AssertionError: assert 'Clausura' == 'Apertura'
-E     
+E
 E     - Apertura
 E     + Clausura
 ----------------------------- Captured stderr call -----------------------------
