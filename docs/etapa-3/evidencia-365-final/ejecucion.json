@@ -1,0 +1,65 @@
+{
+  "issue": 47,
+  "antecedente_pr": 44,
+  "base_pr_sha": "7f31f2206d768190ceacbd8aacc49e374a27442b",
+  "codigo_antes_sha": "32a63e0e34093f244c5df5f2387164e14b67ffc4",
+  "pruebas_regresion_antes_sha": "22696e7fd62adfaf328f05c5467152e329bc65a9",
+  "codigo_probado_sha": "7d54e0d4d8a0bfed2305b0a7cc64787dbf8a6ad7",
+  "entorno": {
+    "sistema": "Linux 7.3.4 x86_64",
+    "python": "3.12.16",
+    "pytest": "8.3.5",
+    "coverage": "7.18.1",
+    "postgresql": "15.20 local",
+    "redis": "7.0.15 local",
+    "fecha": "2027-01-01 UTC"
+  },
+  "regresion_antes": {
+    "fallidas": 3,
+    "seleccionadas": 3
+  },
+  "regresion_despues": {
+    "aprobadas": 3,
+    "seleccionadas": 3
+  },
+  "dirigidas": {
+    "aprobadas": 130
+  },
+  "suite_completa": {
+    "aprobadas": 618,
+    "fallidas": 0,
+    "omitidas": 0
+  },
+  "cobertura_global": {
+    "covered_lines": 4324,
+    "num_statements": 4840,
+    "percent_covered": 87.70940721649484,
+    "percent_covered_display": "87.71",
+    "missing_lines": 516,
+    "excluded_lines": 3,
+    "percent_statements_covered": 89.33884297520662,
+    "percent_statements_covered_display": "89.34",
+    "num_branches": 1368,
+    "num_partial_branches": 153,
+    "covered_branches": 1121,
+    "missing_branches": 247,
+    "percent_branches_covered": 81.94444444444444,
+    "percent_branches_covered_display": "81.94"
+  },
+  "cobertura_365scores": {
+    "covered_lines": 206,
+    "num_statements": 379,
+    "percent_covered": 53.69261477045908,
+    "percent_covered_display": "53.69",
+    "missing_lines": 173,
+    "excluded_lines": 0,
+    "percent_statements_covered": 54.35356200527705,
+    "percent_statements_covered_display": "54.35",
+    "num_branches": 122,
+    "num_partial_branches": 9,
+    "covered_branches": 63,
+    "missing_branches": 59,
+    "percent_branches_covered": 51.63934426229508,
+    "percent_branches_covered_display": "51.64"
+  }
+}
