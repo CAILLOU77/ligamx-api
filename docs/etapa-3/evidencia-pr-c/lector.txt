@@ -1,0 +1,9 @@
+test_noticias_publicadas (__main__.CompatibilidadLector.test_noticias_publicadas) ... ok
+test_nulos_validos_y_pasarela_temporada (__main__.CompatibilidadLector.test_nulos_validos_y_pasarela_temporada) ... ok
+test_partidos_y_calendario (__main__.CompatibilidadLector.test_partidos_y_calendario) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK
+{"bot_sha": "59b723c88848283418531f187ade6cdb85407793", "alcance": "compatibilidad del lector", "pruebas": 3, "correcto": true}
