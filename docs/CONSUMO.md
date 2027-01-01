@@ -121,8 +121,9 @@ sin la `Z`. Detalle: [cambio de temporada](etapa-1/temporada.md).
 más de 6 horas si no cambias `DATA_STALE_AFTER_HOURS`). Con los datos de ejemplo no hubo ninguna
 sincronización, así que aparece como vieja.
 
-**Jornadas.** ESPN no publica el número de jornada: `week_number` se deduce de las fechas y es
-aproximado cuando hay jornada doble. Los límites de cada proveedor están en
+**Jornadas.** ESPN no publica el número de jornada: `week_number` se deduce de las fechas y de
+los equipos. Distingue jornadas dobles completas, pero es aproximado con partidos aplazados o
+calendarios incompletos. Los límites de cada proveedor están en
 [fuentes externas](etapa-1/fuentes-externas.md).
 
 ## Datos guardados y datos en vivo
