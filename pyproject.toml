@@ -51,6 +51,15 @@ dev = [
 requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
+# Solo código de ejecución: no descubrir alembic/, tests/, docs/ ni bases locales.
+[tool.setuptools]
+py-modules = ["sync"]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["app", "app.*"]
+namespaces = true
+
 [tool.ruff]
 target-version = "py312"
 line-length = 200
