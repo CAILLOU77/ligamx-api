@@ -71,12 +71,26 @@ observaciones puntuales, no métricas de personas activas.
 | Referencia pública | Qué se observó | Qué acredita y límite |
 |---|---|---|
 | [Perfil](https://github.com/CAILLOU77) y [repositorio](https://github.com/CAILLOU77/ligamx-api) | Visibles sin iniciar sesión; licencia, guía EN, demo y contribución accesibles. 1 estrella y 0 forks. | Accesibilidad e interés puntual; una estrella no es un usuario, una organización ni una integración activa. |
-| [Issues](https://github.com/CAILLOU77/ligamx-api/issues?q=is%3Aissue) | 0 issues, también al consultar los cerrados. | No hay comentarios externos documentados por esta vía; no prueba ausencia universal de uso o de fallos. |
+| [Issues](https://github.com/CAILLOU77/ligamx-api/issues?q=is%3Aissue), primera consulta | **Dato histórico:** 0 issues, también al consultar los cerrados. Quedó desactualizado ese mismo día; ver la sección siguiente. | No había comentarios externos documentados por esta vía; no prueba ausencia universal de uso o de fallos. |
 | [PR históricos](https://github.com/CAILLOU77/ligamx-api/pulls?q=is%3Apr+is%3Aclosed) | Los autores son `CAILLOU77` y Copilot (PR #3 y #8). No se identificaron contribuciones humanas independientes. | Actividad de mantenimiento y asistencia; no adopción externa ni revisión humana independiente. |
-| [Releases](https://github.com/CAILLOU77/ligamx-api/releases) y [tags](https://github.com/CAILLOU77/ligamx-api/tags) | No se encontraron releases publicadas ni tags. | No se inventa una versión publicada ni se crea una para aumentar actividad. |
+| [Releases](https://github.com/CAILLOU77/ligamx-api/releases) y [tags](https://github.com/CAILLOU77/ligamx-api/tags) | No se encontraron releases publicadas ni tags en la fecha de consulta. | Dato fechado: los enlaces muestran si después se publicó una versión. Una versión publicada no acredita uso externo. |
 | [Cliente Survivor, SHA 59b723c](https://github.com/CAILLOU77/survivor-ligamx-bot/blob/59b723c88848283418531f187ade6cdb85407793/src/ligamx_api.py) | Código cliente que declara consumir este proyecto hermano y consulta calendario, resultados y otros endpoints. | Integración de **otro proyecto del mismo autor**; lectura de código, no prueba de una ejecución actual del bot ni usuario independiente. |
 | [CI de la base](https://github.com/CAILLOU77/ligamx-api/actions/runs/53055399571) | Ejecución enlazada en el punto de partida. | Evidencia técnica de mantenimiento en ese SHA; las cifras anteriores no se atribuyen a una ejecución nueva. |
 | Búsqueda web por `"CAILLOU77/ligamx-api"` el 01-01-2027 | No se identificó una referencia independiente verificable en los resultados revisados. Los resultados de proyectos de nombre similar no se cuentan. | Revisión limitada, no búsqueda exhaustiva. **Uso externo verificable: pendiente.** |
+
+### Actualización de incidencias
+
+Consulta del 01-01-2027, 01:56 UTC: **3 issues abiertos y ninguno cerrado**.
+
+| Incidencia | Abierta (UTC) | Asunto | Origen |
+|---|---|---|---|
+| [#45](https://github.com/CAILLOU77/ligamx-api/issues/45) | 01-01-2027 00:24 | El paquete instalado no se había probado en macOS ni Windows | Interno |
+| [#46](https://github.com/CAILLOU77/ligamx-api/issues/46) | 01-01-2027 00:24 | `week_number` puede ser incorrecto en jornadas dobles | Interno |
+| [#47](https://github.com/CAILLOU77/ligamx-api/issues/47) | 01-01-2027 00:25 | Un calendario pendiente de 365Scores oculta el resultado final | Interno; corrección propuesta en [#48](https://github.com/CAILLOU77/ligamx-api/pull/48) |
+
+Las tres figuran bajo la cuenta `CAILLOU77`. Las registró Viktor, asistente de
+IA, a petición del mantenedor. Son **reportes internos**: no acreditan usuarios,
+aportaciones externas ni adopción. El enlace de issues muestra el estado vigente.
 
 No se fabricaron issues, pruebas de usuarios, estrellas, contactos, permisos ni
 resultados. No se contactó a nadie. Una prueba puntual futura se registrará

@@ -8,16 +8,15 @@ cuentas, claves, datos deportivos reales ni servicios de producción.
 
 Necesitas Git y Python 3.12. Instalar dependencias requiere internet; las
 consultas de la demo usan solo `127.0.0.1`. Los comandos siguientes crean un
-clon limpio, sin `.env` previo, de la rama `docs/etapa-3-candidatura` para revisar
-este PR. Empieza en una carpeta que aún no contenga `ligamx-api`. Después de una
-eventual fusión podrá omitirse `--branch docs/etapa-3-candidatura` para usar
-`main`. Se conserva la instalación con requirements del [README](../../README.md);
-no presupone que `pip install .` ya funcione.
+clon limpio de `main`, sin `.env` previo. Empieza en una carpeta que aún no
+contenga `ligamx-api`. Para revisar esta guía antes de su fusión, añade
+`--branch docs/etapa-3-candidatura` a `git clone`. Se usa la instalación con
+requirements del [README](../../README.md).
 
 En bash/zsh:
 
 ```bash
-git clone --branch docs/etapa-3-candidatura https://github.com/CAILLOU77/ligamx-api.git
+git clone https://github.com/CAILLOU77/ligamx-api.git
 cd ligamx-api
 python3.12 -m venv .venv
 source .venv/bin/activate
