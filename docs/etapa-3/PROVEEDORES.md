@@ -1,5 +1,10 @@
 # Proveedores simulados: matriz y cobertura comparable
 
+> **Nota posterior:** este documento conserva las mediciones y el
+> comportamiento de #44 (`32a63e0`). El defecto de precedencia 365Scores
+> documentado aquí se corrige por separado en
+> [365-RESULTADO-FINAL.md](365-RESULTADO-FINAL.md), con regresión antes/después.
+
 **Estado: verificado dentro del alcance de pruebas; pendiente de revisión humana.**
 Preparado por Viktor, asistente de IA. No implica que Brandon haya revisado las
 expectativas ni que se hayan consultado proveedores.

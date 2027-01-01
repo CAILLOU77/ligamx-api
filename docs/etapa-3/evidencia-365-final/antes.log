@@ -1,0 +1,38 @@
+<clon>/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:207: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_365_resultado_final_supera_calendario_no_finalizado[1] __________
+tests/test_calidad_proveedores.py:216: in test_365_resultado_final_supera_calendario_no_finalizado
+    assert (mismo_id["status"], mismo_id["home_score"], mismo_id["away_score"]) == ("finished", 0, 0)
+E   AssertionError: assert ('scheduled', None, None) == ('finished', 0, 0)
+E
+E     At index 0 diff: 'scheduled' != 'finished'
+E     Use -v to get more diff
+_________ test_365_resultado_final_supera_calendario_no_finalizado[3] __________
+tests/test_calidad_proveedores.py:216: in test_365_resultado_final_supera_calendario_no_finalizado
+    assert (mismo_id["status"], mismo_id["home_score"], mismo_id["away_score"]) == ("finished", 0, 0)
+E   AssertionError: assert ('live', None, None) == ('finished', 0, 0)
+E
+E     At index 0 diff: 'live' != 'finished'
+E     Use -v to get more diff
+________ test_365_final_recuperado_habilita_detalle_sin_modificar_espn _________
+tests/test_calidad_proveedores.py:267: in test_365_final_recuperado_habilita_detalle_sin_modificar_espn
+    assert ss._sync_365_match_details(db, "Apertura 2026", partido.season_id)
+E   AssertionError: assert False
+E    +  where False = <function _sync_365_match_details at 0x7f158c1d05e0>(<sqlalchemy.orm.session.Session object at 0x7f158c0db2c0>, 'Apertura 2026', 1)
+E    +    where <function _sync_365_match_details at 0x7f158c1d05e0> = ss._sync_365_match_details
+E    +    and   1 = <app.models.Match object at 0x7f1587f3c170>.season_id
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <clon>/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_calidad_proveedores.py::test_365_resultado_final_supera_calendario_no_finalizado[1]
+FAILED tests/test_calidad_proveedores.py::test_365_resultado_final_supera_calendario_no_finalizado[3]
+FAILED tests/test_calidad_proveedores.py::test_365_final_recuperado_habilita_detalle_sin_modificar_espn
+3 failed, 47 deselected, 1 warning in 0.29s

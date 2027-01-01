@@ -182,7 +182,7 @@ class Scores365Scraper(BaseScraper):
             current_season = counts.most_common(1)[0][0] if counts else None
             if current_season is None and results["games"]:
                 raise InvalidSourceData("No se pudo identificar la temporada")
-        matches = {}
+        matches: Dict[Any, Dict[str, Any]] = {}
         sources = [fixtures, results]
 
         for data in sources:
@@ -190,7 +190,11 @@ class Scores365Scraper(BaseScraper):
                 gid = g.get("id")
                 if not gid:
                     raise InvalidSourceData("Partido sin id")
-                if gid in matches:
+                # El calendario puede ir atrasado frente a resultados. Solo
+                # un final que supere las validaciones de abajo puede mejorar
+                # una fila no finalizada; nunca degradar un final ya válido.
+                if gid in matches and (
+                        matches[gid]["status"] == "finished" or _status_from_group(g) != "finished"):
                     continue
                 # Filtra a la temporada vigente
                 if current_season is not None and g.get("seasonNum") != current_season:

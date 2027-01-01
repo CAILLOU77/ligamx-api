@@ -204,16 +204,71 @@ def test_365_filtra_temporadas_con_los_mismos_clubes(monkeypatch, muestras):
     assert [(p["event_id"], p["home_score"], p["away_score"], p["season_num"]) for p in anterior] == [(8001, 4, 1, 700)]
 
 
-def test_365_duplicado_de_calendario_y_resultados_tiene_precedencia_explicita(monkeypatch, muestras):
-    # Contrato ACTUAL, no una garantía de frescura: primero calendario, luego resultados.
+@pytest.mark.parametrize("estado_calendario", [1, 3])
+def test_365_resultado_final_supera_calendario_no_finalizado(monkeypatch, muestras, estado_calendario):
+    # El final válido tiene prioridad, sin mover la identidad en la lista.
     calendario = muestras["365_calendario"]["games"][0]
-    calendario["statusGroup"] = 1
+    calendario["statusGroup"] = estado_calendario
     calendario["homeCompetitor"].pop("score")
     calendario["awayCompetitor"].pop("score")
     partidos = scores_simulado(monkeypatch, muestras).get_matches()
     mismo_id, = [p for p in partidos if p["event_id"] == 9001]
-    assert (mismo_id["status"], mismo_id["home_score"], mismo_id["away_score"]) == ("scheduled", None, None)
-    assert len(partidos) == 2
+    assert (mismo_id["status"], mismo_id["home_score"], mismo_id["away_score"]) == ("finished", 0, 0)
+    assert mismo_id["match_date"] == datetime(2026, 8, 3)
+    assert [p["event_id"] for p in partidos] == [9001, 9002]
+
+
+def test_365_final_no_retrocede_por_resultado_pendiente(monkeypatch, muestras):
+    resultado = muestras["365_resultados"]["games"][0]
+    resultado["statusGroup"] = 1
+    resultado["homeCompetitor"].pop("score")
+    resultado["awayCompetitor"].pop("score")
+    partidos = scores_simulado(monkeypatch, muestras).get_matches()
+    assert (partidos[0]["status"], partidos[0]["home_score"], partidos[0]["away_score"]) == ("finished", 0, 0)
+    assert [p["event_id"] for p in partidos] == [9001, 9002]
+
+
+def test_365_entre_dos_finales_conserva_el_primero(monkeypatch, muestras):
+    muestras["365_resultados"]["games"][0]["homeCompetitor"]["score"] = 2
+    partidos = scores_simulado(monkeypatch, muestras).get_matches()
+    assert (partidos[0]["status"], partidos[0]["home_score"], partidos[0]["away_score"]) == ("finished", 0, 0)
+
+
+def test_365_final_de_otro_torneo_no_suplanta_calendario(monkeypatch, muestras):
+    muestras["365_calendario"]["games"][0]["statusGroup"] = 1
+    muestras["365_resultados"]["games"][0]["seasonNum"] = 700
+    partidos = scores_simulado(monkeypatch, muestras).get_matches()
+    assert (partidos[0]["event_id"], partidos[0]["status"], partidos[0]["season_num"]) == (9001, "scheduled", 701)
+    assert [p["event_id"] for p in partidos] == [9001, 9002]
+
+
+@pytest.mark.parametrize("dato_invalido", ["marcador", "fecha", "equipo"])
+def test_365_final_incompleto_no_se_acepta_como_correccion(monkeypatch, muestras, dato_invalido):
+    muestras["365_calendario"]["games"][0]["statusGroup"] = 1
+    resultado = muestras["365_resultados"]["games"][0]
+    if dato_invalido == "marcador":
+        resultado["homeCompetitor"]["score"] = None
+    elif dato_invalido == "fecha":
+        resultado["startTime"] = "fecha inválida"
+    else:
+        resultado["homeCompetitor"]["name"] = ""
+    with pytest.raises(InvalidSourceData):
+        scores_simulado(monkeypatch, muestras).get_matches()
+
+
+def test_365_final_recuperado_habilita_detalle_sin_modificar_espn(db, monkeypatch, muestras):
+    escribir(db, muestras, espn_simulado(monkeypatch, muestras).get_matches(2026, "Apertura"))
+    partido = db.query(models.Match).filter_by(espn_event_id="FICT-ESP-01").one()
+    original = (partido.id, partido.status, partido.home_score, partido.away_score)
+    muestras["365_calendario"]["games"][0]["statusGroup"] = 1
+    scores_simulado(monkeypatch, muestras)
+    assert db.query(models.PlayerMatchStat).count() == 0
+    for _ in range(2):
+        assert ss._sync_365_match_details(db, "Apertura 2026", partido.season_id)
+        assert db.query(models.PlayerMatchStat).count() == 2
+        db.expire_all()
+        actual = db.query(models.Match).filter_by(espn_event_id="FICT-ESP-01").one()
+        assert (actual.id, actual.status, actual.home_score, actual.away_score) == original
 
 
 def test_espn_alineacion_conserva_identidad_y_separa_suplentes(monkeypatch):
