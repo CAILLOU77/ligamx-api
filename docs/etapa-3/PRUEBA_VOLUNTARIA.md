@@ -7,15 +7,18 @@ cuentas, claves, datos deportivos reales ni servicios de producción.
 ## 1. Arrancar una copia local sintética
 
 Necesitas Git y Python 3.12. Instalar dependencias requiere internet; las
-consultas de la demo usan solo `127.0.0.1`. Desde un clon limpio, sin `.env`
-previo, instala con requirements como indica el [README](../../README.md).
-Para revisar este PR, comprueba que estás en su rama
-`docs/etapa-3-candidatura`; después de una eventual fusión se usará `main`.
-No presupone que `pip install .` ya funcione.
+consultas de la demo usan solo `127.0.0.1`. Los comandos siguientes crean un
+clon limpio, sin `.env` previo, de la rama `docs/etapa-3-candidatura` para revisar
+este PR. Empieza en una carpeta que aún no contenga `ligamx-api`. Después de una
+eventual fusión podrá omitirse `--branch docs/etapa-3-candidatura` para usar
+`main`. Se conserva la instalación con requirements del [README](../../README.md);
+no presupone que `pip install .` ya funcione.
 
-En bash/zsh, desde la raíz del clon:
+En bash/zsh:
 
 ```bash
+git clone --branch docs/etapa-3-candidatura https://github.com/CAILLOU77/ligamx-api.git
+cd ligamx-api
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
@@ -32,7 +35,7 @@ temporal nuevo `ligamx-voluntaria-*`, no una URL remota ni una base existente.
 No hacen falta migraciones ni sincronización: el arranque sintético carga su
 escenario propio. No ejecutes `/sync`, `sync.yml` ni `backfill.yml`.
 
-En PowerShell, usa `py -3.12 -m venv .venv` y
+En PowerShell, ejecuta los mismos `git clone` y `cd`, usa `py -3.12 -m venv .venv` y
 `.venv\Scripts\Activate.ps1`; instala el mismo requirements y configura:
 
 ```powershell
