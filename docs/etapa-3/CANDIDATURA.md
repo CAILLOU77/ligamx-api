@@ -42,17 +42,22 @@ y [política de seguridad](../../SECURITY.md).
 | [#35: UTC explícito](https://github.com/CAILLOU77/ligamx-api/pull/35) | Viktor preparó normalización con `Z`, pruebas de endpoints raíz y `/v1`, nulos y cambio de año; el PR documenta comandos y resultados. | GitHub registra fusión bajo la cuenta `CAILLOU77` el 31-12-2026, commit `60000d3`. El cambio de contrato está advertido en el PR y en la guía UTC. | La identidad de la cuenta de fusión no demuestra quién leyó el código ni quién ejecutó las pruebas. La compatibilidad con Survivor allí fue revisión estática, no ejecución del bot. |
 | [#39: modo sintético](https://github.com/CAILLOU77/ligamx-api/pull/39) | Viktor preparó adaptadores, escenario original, SQLite dedicada y controles offline/Swagger; el PR conserva métodos, alcance y limitaciones. | GitHub registra fusión bajo `CAILLOU77` el 31-12-2026, commit `7f31f22`. Se conservan las integraciones y el modo productivo predeterminado. | No prueba uso independiente, permiso de redistribuir datos de proveedores, revisión humana de cada línea ni funcionamiento real de todos los proveedores. |
 
-**Participación declarada por Brandon y autorizada para esta documentación:**
-«Mi participación ha consistido en dirigir el proyecto, supervisar las mejoras
-y autorizar su integración. No afirmes que revisé personalmente cada línea de
-código ni que ejecuté pruebas que realizaron los asistentes.»
+**Declaración de Brandon, creador y mantenedor principal, autorizada para esta
+documentación:**
 
-**Detalle para confirmar en el PR:** dirigió personalmente el trabajo con Kiro
-y Copilot; el 31-12-2026 autorizó fusionar #35 y #39 después de recibir sus
-efectos y limitaciones, y ejecutó Manual Deploy en Render. Son acciones de
-dirección y autorización, no prueba de lectura de código o ejecución personal
-de tests. No se publica ni enlaza la conversación privada. Brandon puede
-confirmar o corregir este detalle antes de fusionar la documentación.
+> Soy el creador y mantenedor principal del proyecto Liga MX API. He dirigido
+> su desarrollo, definido sus objetivos y funcionalidades, supervisado las
+> mejoras, tomado decisiones técnicas, autorizado las integraciones y realizado
+> despliegues manuales en Render. He utilizado herramientas de inteligencia
+> artificial como Kiro, GitHub Copilot y Viktor bajo mi dirección y supervisión.
+> Quiero que mi participación se describa de manera profesional, transparente
+> y respaldada por evidencias, sin atribuirme revisiones manuales o pruebas que
+> no haya realizado personalmente.
+
+Los enlaces de #35 y #39 acreditan el contenido técnico y las fusiones bajo su
+cuenta. La dirección de asistentes y los despliegues en Render se recogen como
+**declaración del mantenedor**, no como una auditoría de Render ni como revisión
+manual o ejecución personal de los tests. No se publica ni enlaza el chat privado.
 
 Las revisiones automatizadas de Copilot son asistencia de IA, no un usuario
 externo ni una aprobación humana. La
