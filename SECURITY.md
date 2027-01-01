@@ -16,7 +16,7 @@ problema en una instalación local.
 
 ## Qué se atiende
 
-Se revisa la versión actual de `main`; el proyecto aún no publica versiones. No hay un plazo de respuesta
+Se revisa la versión actual de `main` y la última versión publicada. No hay un plazo de respuesta
 garantizado ni un programa de recompensas.
 
 Son de especial interés el acceso a operaciones de escritura sin `SYNC_API_KEY`, la inyección SQL, la exposición

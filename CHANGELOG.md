@@ -1,9 +1,15 @@
 # Cambios
 
-Cambios que nota quien usa, instala o aporta al proyecto. Aún no hay versiones publicadas: las secciones se
-agrupan por la fecha en que cada cambio llegó a `main`.
+Cambios que nota quien usa, instala o aporta al proyecto. Lo anterior a la 1.0.0 se
+agrupa por la fecha en que cada cambio llegó a `main`.
 
 ## Sin publicar
+
+Nada por ahora.
+
+## 1.0.0 (1 de enero de 2027)
+
+Primera versión publicada. Incluye también todo lo anterior de este archivo.
 
 - Licencia MIT para el código y la documentación propios, con los materiales de terceros excluidos.
 - Se retira el PDF del calendario; se enlaza el original de la Liga MX.
@@ -18,6 +24,9 @@ agrupan por la fecha en que cada cambio llegó a `main`.
 - **Cambio de contrato:** las fechas UTC de metadatos, resúmenes, noticias, goleadores, momios y partidos 365Scores incluyen `Z`, también bajo `/v1` (#35).
 - SofaScore exige configurar `SOFASCORE_SEASON_IDS` por torneo UTC; sin esa configuración omite las consultas de temporada y conserva los identificadores guardados (#34).
 - Modo sintético opcional (`LIGAMX_DATA_MODE=synthetic`): todas las rutas responden con datos propios, sin internet; viene apagado (#39).
+- `pip install .` funciona y el paquete se comprueba fuera del clon en Linux, macOS y Windows (#40, #50).
+- 365Scores: un resultado final válido ya no queda oculto por un calendario atrasado (#48).
+- `week_number` distingue las jornadas dobles completas; los partidos ya guardados conservan su número (#49).
 
 ## 31 de diciembre de 2026
 

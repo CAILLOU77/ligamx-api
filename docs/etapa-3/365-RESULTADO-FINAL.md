@@ -10,7 +10,7 @@ habitual basado en ESPN esto puede habilitar estadísticas de jugadores o
 pueden actualizarse estado y marcador.
 
 `sync.yml` ejecuta `main` contra producción cada dos horas sin requerir un
-despliegue de Render. Este trabajo **no hizo merge, no ejecutó ese flujo ni
+despliegue de Render. La preparación de este cambio **no ejecutó ese flujo ni
 backfill y no tocó producción, secretos o configuración remota**.
 
 Preparado por **Viktor, asistente de IA, a solicitud del mantenedor**.
@@ -95,7 +95,7 @@ comprueba en el CI de #48.
 La evidencia original de #44 se conserva como antecedente en
 [`PROVEEDORES.md`](PROVEEDORES.md), no como cifra nueva de esta corrección.
 Sus afirmaciones sobre el comportamiento anterior corresponden al commit
-`32a63e0`, antes de este parche. El PR #44 permanece intacto y abierto.
+`32a63e0`, antes de este parche. #44 y #48 ya están integrados.
 
 Registros de la corrección:
 [regresión antes](evidencia-365-final/antes.log),
