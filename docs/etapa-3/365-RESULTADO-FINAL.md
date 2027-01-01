@@ -32,7 +32,8 @@ La corrección mínima conserva la estrategia existente y añade una excepción:
 | Final válida | Pendiente o en vivo | Conservar la final |
 | Final válida | Otra final | Conservar la primera; no resolver disputas entre finales |
 | Cualquiera | Fila de otro torneo | No incorporarla al torneo solicitado |
-| No finalizada | Final incompleta | Rechazar el lote; no inventar marcador |
+| No finalizada | Final incompleta o con otros equipos | Conservar la pendiente, registrar un aviso y seguir con el lote |
+| Ninguna | Final incompleta | Rechazar el lote; no inventar marcador |
 
 Se reutilizan las validaciones de identidad, fecha, equipos y marcador antes
 de asignar el resultado. La asignación sobre la misma clave del diccionario
@@ -62,13 +63,25 @@ python -m pytest tests/test_calidad_proveedores.py \
   la operación sin duplicarlas. El `Match.id`, estado y marcador ESPN siguen
   intactos.
 - Otras regresiones comprueban orden `[9001, 9002]`, no degradación de una final,
-  dos finales distintas, separación por temporada y rechazo de final incompleta
-  por marcador, fecha o equipo.
+  dos finales distintas, separación por temporada y que una final inválida por
+  marcador, fecha, equipo o cruce no sustituya la pendiente ni pierda el lote.
 
 Todos los casos nuevos usan los JSON originales de #44 y el bloqueo de red de
 su arnés. No hacen peticiones a proveedores ni requieren credenciales.
 
+## Ajuste posterior
+
+La primera versión (`b1a1048`) rechazaba todo el lote si la final de un partido
+pendiente venía incompleta. Antes de #48 solo se ignoraba esa final, así que un
+único dato defectuoso habría impedido actualizar árbitros y estadísticas. Ahora
+se conserva la fila pendiente y se aprovecha el resto. También se descarta una
+final cuyo cruce no coincide con el calendario.
+
 ## Verificación
+
+Las cifras y los registros siguientes corresponden a `b1a1048`. El ajuste se
+comprueba en el CI de #48.
+
 
 - Suite completa: **618 aprobadas, 0 fallidas, 0 omitidas**, cobertura global
   con ramas **87.71 %**.

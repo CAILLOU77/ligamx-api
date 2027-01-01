@@ -190,24 +190,36 @@ class Scores365Scraper(BaseScraper):
                 gid = g.get("id")
                 if not gid:
                     raise InvalidSourceData("Partido sin id")
-                # El calendario puede ir atrasado frente a resultados. Solo
-                # un final que supere las validaciones de abajo puede mejorar
-                # una fila no finalizada; nunca degradar un final ya válido.
-                if gid in matches and (
-                        matches[gid]["status"] == "finished" or _status_from_group(g) != "finished"):
+                # El calendario puede ir atrasado frente a resultados. Solo un
+                # final válido del mismo cruce mejora una fila no finalizada;
+                # nunca se degrada un final ya aceptado.
+                previous = matches.get(gid)
+                if previous is not None and (
+                        previous["status"] == "finished" or _status_from_group(g) != "finished"):
                     continue
                 # Filtra a la temporada vigente
                 if current_season is not None and g.get("seasonNum") != current_season:
                     continue
                 home = g.get("homeCompetitor", {})
                 away = g.get("awayCompetitor", {})
-                if not home.get("name") or not away.get("name") or _parse_date(g.get("startTime")) is None or g.get("statusGroup") is None:
-                    raise InvalidSourceData("Partido incompleto")
                 hs = home.get("score")
                 as_ = away.get("score")
-                if _status_from_group(g) == "finished" and any(
+                problem = None
+                if not home.get("name") or not away.get("name") or _parse_date(g.get("startTime")) is None or g.get("statusGroup") is None:
+                    problem = "Partido incompleto"
+                elif _status_from_group(g) == "finished" and any(
                         not isinstance(v, (int, float)) or v < 0 for v in (hs, as_)):
-                    raise InvalidSourceData("Resultado incompleto")
+                    problem = "Resultado incompleto"
+                elif previous is not None and (
+                        (previous["home_team"], previous["away_team"]) != (home["name"], away["name"])):
+                    problem = "Equipos distintos para el mismo id"
+                if problem:
+                    if previous is None:
+                        raise InvalidSourceData(problem)
+                    # Ya hay una fila válida del calendario: se conserva pendiente
+                    # y el resto del lote sigue siendo utilizable.
+                    logger.warning("fuente=365scores:matches id=%s final descartado: %s", gid, problem)
+                    continue
                 matches[gid] = {
                     "event_id": gid,
                     "home_team_id": int(home.get("id")) if home.get("id") else None,
