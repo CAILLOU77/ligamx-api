@@ -1,6 +1,6 @@
 # Registro de cierre de la etapa 3
 
-**Corte:** 1 de enero de 2027, 03:00 UTC. Preparado por Viktor, asistente de IA.
+**Corte:** 1 de enero de 2027, 02:45 UTC. Preparado por Viktor, asistente de IA.
 El mantenedor autorizó las integraciones y la versión; este registro no acredita
 que revisara cada línea. Punto de partida: `main` en
 [`7f31f22`](https://github.com/CAILLOU77/ligamx-api/commit/7f31f2206d768190ceacbd8aacc49e374a27442b).
@@ -82,6 +82,9 @@ puntos no dependen de él.
 ## Sin verificar
 
 - El SHA desplegado en Render y el contenido de la base de producción.
-- La sincronización programada: la última ejecución por horario visible es del
-  01-12-2026 y falló. La última manual, del 31-12-2026 20:55 UTC, terminó bien.
+- La regularidad de la sincronización programada. La
+  [del 01-01-2027 02:19 UTC](https://github.com/CAILLOU77/ligamx-api/actions/runs/53075011043)
+  terminó bien con `52617e9`, anterior a #48. La ejecución por horario previa es
+  del 01-12-2026 y falló. No se conoce la causa de ese intervalo sin ejecuciones.
+- La primera sincronización programada con #48: al corte no había ninguna.
 - Uso independiente del proyecto.
