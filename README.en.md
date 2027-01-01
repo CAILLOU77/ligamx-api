@@ -21,6 +21,15 @@ curl --fail http://127.0.0.1:8000/teams/101
 
 With the sample data, it returns `Club Ejemplo Norte`, its city and its stadium.
 
+## Project review tour
+
+1. [Start the synthetic demo](docs/MODO_SINTETICO.md) and [query teams from outside the repository](docs/etapa-3/PRUEBA_VOLUNTARIA.md): no keys or real sports data.
+2. Review an [architecture decision](docs/ARQUITECTURA.md) and the [UTC contract](docs/etapa-2/FECHAS-UTC.md).
+3. Compare the [UTC tests](tests/test_fechas_utc_publicas.py) and [offline walkthrough](scripts/probar_sin_red.py) with their [CI at base 7f31f22](https://github.com/CAILLOU77/ligamx-api/actions/runs/53055399554).
+4. Read the [evidence and maintainer contribution register](docs/etapa-3/CANDIDATURA.md): it separates decisions, AI assistance and a same-author integration; independently verified external use remains pending.
+
+The linked detailed guides are in Spanish; the commands and API contracts are language-independent.
+
 ## What data it offers
 
 | Type | Where it comes from | Needs internet? |

@@ -10,7 +10,9 @@ from app.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [
-    *ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "docs" / "etapa-2").glob("*.md"),
+    *ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"),
+    *(ROOT / "docs" / "etapa-2").glob("*.md"),
+    *(ROOT / "docs" / "etapa-3").glob("*.md"),
     ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md",
 ]
 
@@ -73,3 +75,16 @@ def test_plantillas_de_issues(nombre):
     ids = [campo["id"] for campo in plantilla["body"] if campo["type"] != "markdown"]
     assert len(ids) == len(set(ids))
     assert all(campo["attributes"].get("label") for campo in plantilla["body"] if campo["type"] != "markdown")
+
+
+def test_recorrido_evaluacion_bilingue():
+    """Ambos idiomas conservan el mismo recorrido público de evidencia."""
+    recorridos = []
+    for nombre in ("README.md", "README.en.md"):
+        texto = leer(ROOT / nombre)
+        seccion = texto.split("## ", 2)[1]
+        enlaces = re.findall(r"]\(([^)]+)\)", seccion)
+        assert "docs/etapa-3/CANDIDATURA.md" in enlaces
+        assert "docs/etapa-3/PRUEBA_VOLUNTARIA.md" in enlaces
+        recorridos.append(enlaces)
+    assert recorridos[0] == recorridos[1]
