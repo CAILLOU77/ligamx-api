@@ -45,6 +45,8 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements-dev.txt
           cp .env.example .env
+      - name: Instalar con pip y comprobar wheel fuera del clon en modo sintetico
+        run: .venv/bin/python scripts/probar_paquete.py
       - name: Migrar dos veces la base vacia
         run: |
           .venv/bin/python scripts/migrate.py
