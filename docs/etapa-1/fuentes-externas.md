@@ -186,5 +186,6 @@ dos corridas. Resultado idéntico en ambas: 167 partidos, los 153 ids conservado
 18 equipos con 17 jugados, 355 filas de estadísticas y 196 goleadores.
 
 Límites: la numeración de jornadas sigue siendo aproximada en la jornada doble
-(la 12 agrupa 18 partidos y las siguientes quedan una por debajo). Los goleadores
+(la 12 agrupa 18 partidos y las siguientes quedan una por debajo). Ese límite se
+corrigió después para partidos nuevos; los ya guardados conservan su número. Los goleadores
 incluyen los goles de Liguilla, como antes. SofaScore respondió 403 en el ensayo.
