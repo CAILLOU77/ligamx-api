@@ -92,6 +92,13 @@ Las tres figuran bajo la cuenta `CAILLOU77`. Las registró Viktor, asistente de
 IA, a petición del mantenedor. Son **reportes internos**: no acreditan usuarios,
 aportaciones externas ni adopción. El enlace de issues muestra el estado vigente.
 
+**Después, el mismo 01-01-2027:** las tres quedaron cerradas al integrar
+[#48](https://github.com/CAILLOU77/ligamx-api/pull/48),
+[#49](https://github.com/CAILLOU77/ligamx-api/pull/49) y
+[#50](https://github.com/CAILLOU77/ligamx-api/pull/50). Commits, pruebas y límites
+están en el [registro de cierre](REGISTRO.md). La primera versión es
+[v1.0.0](https://github.com/CAILLOU77/ligamx-api/releases/tag/v1.0.0).
+
 No se fabricaron issues, pruebas de usuarios, estrellas, contactos, permisos ni
 resultados. No se contactó a nadie. Una prueba puntual futura se registrará
 como tal, separada de una integración en uso.
