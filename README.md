@@ -21,6 +21,13 @@ curl --fail http://127.0.0.1:8000/teams/101
 
 Con los datos de ejemplo responde `Club Ejemplo Norte`, su ciudad y su estadio.
 
+## Recorrido para evaluar el proyecto
+
+1. [Arranca la demo sintética](docs/MODO_SINTETICO.md) y [consulta equipos desde fuera del repositorio](docs/etapa-3/PRUEBA_VOLUNTARIA.md): sin claves ni datos deportivos reales.
+2. Revisa una [decisión de arquitectura](docs/ARQUITECTURA.md) y el [contrato UTC](docs/etapa-2/FECHAS-UTC.md).
+3. Contrasta las [pruebas de UTC](tests/test_fechas_utc_publicas.py) y el [recorrido sin red](scripts/probar_sin_red.py) con su [CI en la base 7f31f22](https://github.com/CAILLOU77/ligamx-api/actions/runs/53055399554).
+4. Lee el [registro de evidencias y aportación del mantenedor](docs/etapa-3/CANDIDATURA.md): distingue decisiones, asistencia de IA e integración propia; el uso externo verificable sigue pendiente.
+
 ## Qué datos ofrece
 
 | Tipo | De dónde sale | ¿Necesita internet? |

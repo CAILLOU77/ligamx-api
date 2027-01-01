@@ -7,10 +7,10 @@ producción en esta guía.
 
 ## 1. Instalar antes de cortar la red
 
-Necesitas Git y Python 3.12. Desde un clon de la rama de esta propuesta:
+Necesitas Git y Python 3.12. El modo sintético ya está disponible en `main`:
 
 ```bash
-git clone --branch feat/modo-sintetico https://github.com/CAILLOU77/ligamx-api.git
+git clone https://github.com/CAILLOU77/ligamx-api.git
 cd ligamx-api
 python3.12 -m venv .venv
 source .venv/bin/activate
