@@ -124,8 +124,9 @@ No se afirma que el bot completo ni producción estén verificados.
   fijar el reloj de esa prueba; mientras tanto se declara el fallo.
 - No se ejecutaron Docker, PostgreSQL ni Redis en esta comprobación local;
   sus controles existentes permanecen intactos en CI.
-- Comprobación ejecutada en Linux/Python 3.12. macOS, Windows y otras versiones
-  de Python siguen sin verificar para la instalación por wheel.
+- Comprobación ejecutada en Linux/Python 3.12. Después, «Instalacion limpia» añadió
+  macOS y Windows con Python 3.12 (#45). Otras versiones de Python siguen sin
+  verificar para la instalación por wheel.
 - La instalación con requirements y sus instrucciones ES/EN se conservan.
   El wheel ofrece el servicio; las migraciones administradas y los scripts de
   operación siguen ejecutándose desde el clon documentado.
