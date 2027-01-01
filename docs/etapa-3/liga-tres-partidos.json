@@ -1,0 +1,24 @@
+{
+  "teams": [
+    {"id": 101, "name": "Equipo A"},
+    {"id": 102, "name": "Equipo B"},
+    {"id": 103, "name": "Equipo C"}
+  ],
+  "matches": [
+    {
+      "event_id": "ficticio-ab", "home_team": "Equipo A", "away_team": "Equipo B",
+      "home_score": 0, "away_score": 0, "status": "finished",
+      "match_date": "2030-07-01T00:00:00", "week": 1, "stage_name": "regular"
+    },
+    {
+      "event_id": "ficticio-ac", "home_team": "Equipo A", "away_team": "Equipo C",
+      "home_score": 2, "away_score": 1, "status": "finished",
+      "match_date": "2030-07-08T00:00:00", "week": 2, "stage_name": "regular"
+    },
+    {
+      "event_id": "ficticio-bc", "home_team": "Equipo B", "away_team": "Equipo C",
+      "home_score": null, "away_score": null, "status": "scheduled",
+      "match_date": "2030-07-15T00:00:00", "week": 3, "stage_name": "regular"
+    }
+  ]
+}
