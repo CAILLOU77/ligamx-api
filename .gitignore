@@ -1,3 +1,8 @@
+# Artefactos generados por pip/setuptools (no forman parte del código fuente).
+build/
+dist/
+*.egg-info/
+
 # Entornos virtuales
 venv/
 .venv/
